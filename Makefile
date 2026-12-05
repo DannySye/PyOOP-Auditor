@@ -4,7 +4,7 @@ PYTEST ?= .venv/bin/pytest
 UVICORN ?= .venv/bin/uvicorn
 CLI ?= .venv/bin/pyoop-auditor
 
-.PHONY: install build-css watch-css test self-audit run
+.PHONY: install build-css watch-css check-css test self-audit run
 
 install:
 	python3 -m venv .venv
@@ -17,6 +17,9 @@ build-css:
 
 watch-css:
 	npm run watch:css
+
+check-css: build-css
+	git diff --exit-code src/pyoop_auditor/web/static/css/output.css
 
 test:
 	$(PYTEST) -v
