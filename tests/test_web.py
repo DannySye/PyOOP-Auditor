@@ -35,6 +35,8 @@ def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
     assert "folder-browser-modal" in response.text
     assert "theme-toggle-btn" in response.text
     assert "pyoop_auditor_theme" in response.text
+    assert "arch-fullscreen-btn" in response.text
+    assert "toggle-inspector-btn" in response.text
 
 
 def test_static_compiled_css_is_served_and_non_empty() -> None:

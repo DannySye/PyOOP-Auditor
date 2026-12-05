@@ -27,6 +27,8 @@
     modalCurrentPath: "",
     modalParentPath: null,
     modalHomePath: "",
+    archCssFullscreen: false,
+    inspectorVisible: true,
   };
 
   const els = {
@@ -113,6 +115,12 @@
     archViewGraphBtn: document.getElementById("arch-view-graph-btn"),
     archViewUmlBtn: document.getElementById("arch-view-uml-btn"),
     archViewSourceBtn: document.getElementById("arch-view-source-btn"),
+    archExplorerCard: document.getElementById("arch-explorer-card"),
+    toggleInspectorBtn: document.getElementById("toggle-inspector-btn"),
+    archFullscreenBtn: document.getElementById("arch-fullscreen-btn"),
+    fullscreenIconEnter: document.getElementById("fullscreen-icon-enter"),
+    fullscreenIconExit: document.getElementById("fullscreen-icon-exit"),
+    fullscreenBtnLabel: document.getElementById("fullscreen-btn-label"),
     archGraphView: document.getElementById("arch-graph-view"),
     archUmlView: document.getElementById("arch-uml-view"),
     cyGraphCanvas: document.getElementById("cy-graph-canvas"),
@@ -408,8 +416,74 @@
     }
   }
 
+  function isArchFullscreen() {
+    return (
+      (els.archExplorerCard && document.fullscreenElement === els.archExplorerCard) ||
+      state.archCssFullscreen
+    );
+  }
+
+  function syncArchFullscreenUi() {
+    const active = isArchFullscreen();
+    if (els.archExplorerCard) {
+      els.archExplorerCard.classList.toggle("arch-fullscreen", active);
+    }
+    document.body.classList.toggle("overflow-hidden", state.archCssFullscreen);
+    if (els.archFullscreenBtn) {
+      els.archFullscreenBtn.setAttribute("aria-pressed", String(active));
+    }
+    if (els.fullscreenIconEnter) els.fullscreenIconEnter.classList.toggle("hidden", active);
+    if (els.fullscreenIconExit) els.fullscreenIconExit.classList.toggle("hidden", !active);
+    if (els.fullscreenBtnLabel) {
+      els.fullscreenBtnLabel.textContent = active ? "Exit Full Screen" : "Full Screen";
+    }
+    requestAnimationFrame(() => {
+      if (window.ClassGraph && state.graphMountedForReport && typeof window.ClassGraph.resize === "function") {
+        window.ClassGraph.resize();
+      }
+    });
+  }
+
+  async function enterArchFullscreen() {
+    if (!els.archExplorerCard) return;
+    if (typeof els.archExplorerCard.requestFullscreen === "function") {
+      try {
+        await els.archExplorerCard.requestFullscreen();
+        syncArchFullscreenUi();
+        return;
+      } catch {
+        // Fall back to full-viewport CSS mode if browser blocks native Fullscreen API.
+      }
+    }
+    state.archCssFullscreen = true;
+    syncArchFullscreenUi();
+  }
+
+  async function exitArchFullscreen() {
+    if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore exit failures and ensure CSS fallback state resets.
+      }
+    }
+    state.archCssFullscreen = false;
+    syncArchFullscreenUi();
+  }
+
+  function toggleArchFullscreen() {
+    if (isArchFullscreen()) {
+      exitArchFullscreen();
+    } else {
+      enterArchFullscreen();
+    }
+  }
+
   function switchTab(tabName, { updateHash = true } = {}) {
     if (!els.tabPanels[tabName]) return;
+    if (tabName !== "architecture" && isArchFullscreen()) {
+      exitArchFullscreen();
+    }
     state.activeTab = tabName;
 
     els.tabButtons.forEach((btn) => {
@@ -1547,6 +1621,25 @@
     }
   });
 
+  if (els.archFullscreenBtn) {
+    els.archFullscreenBtn.addEventListener("click", toggleArchFullscreen);
+  }
+  document.addEventListener("fullscreenchange", syncArchFullscreenUi);
+
+  if (els.toggleInspectorBtn && els.inspectorPanel) {
+    els.toggleInspectorBtn.addEventListener("click", () => {
+      state.inspectorVisible = !state.inspectorVisible;
+      els.inspectorPanel.classList.toggle("hidden", !state.inspectorVisible);
+      els.toggleInspectorBtn.setAttribute("aria-pressed", String(state.inspectorVisible));
+      els.toggleInspectorBtn.textContent = state.inspectorVisible ? "Hide Inspector" : "Show Inspector";
+      requestAnimationFrame(() => {
+        if (window.ClassGraph && state.graphMountedForReport && typeof window.ClassGraph.resize === "function") {
+          window.ClassGraph.resize();
+        }
+      });
+    });
+  }
+
   // Export dropdown
   function closeExportDropdown() {
     els.exportDropdown.classList.add("hidden");
@@ -1619,9 +1712,23 @@
       event.preventDefault();
       els.pathInput.focus();
       els.pathInput.select();
+    } else if (
+      event.key === "F" &&
+      event.shiftKey &&
+      !isTyping &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      state.activeTab === "architecture" &&
+      state.report
+    ) {
+      event.preventDefault();
+      toggleArchFullscreen();
     } else if (event.key === "Escape") {
       closeExportDropdown();
       closeFolderModal();
+      if (state.archCssFullscreen) {
+        exitArchFullscreen();
+      }
     }
   });
 })();

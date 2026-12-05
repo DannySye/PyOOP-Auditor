@@ -24,6 +24,7 @@ def test_output_css_contains_sentinel_classes() -> None:
         ("chip-good", ".chip-good"),
         ("tab-btn", ".tab-btn"),
         ("skeleton", ".skeleton"),
+        ("arch-fullscreen", ".arch-fullscreen"),
         ("dark:bg-slate-950", r".dark\:bg-slate-950:is(.dark *)"),
         ("space-y-3", ".space-y-3"),
         ("p-3", ".p-3"),

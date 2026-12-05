@@ -422,7 +422,7 @@
 
     <!-- TAB 2: ARCHITECTURE -->
     <section id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" class="hidden space-y-6">
-      <div class="panel-card p-6">
+      <div id="arch-explorer-card" class="panel-card p-6">
         <div class="panel-header">
           <div>
             <h2 class="panel-title">Class Hierarchy Explorer</h2>
@@ -434,14 +434,33 @@
               <button id="arch-view-uml-btn" type="button" aria-pressed="false" class="seg-item">UML</button>
               <button id="arch-view-source-btn" type="button" aria-pressed="false" class="seg-item">Source</button>
             </div>
+            <button id="toggle-inspector-btn" type="button" aria-pressed="true" title="Show or hide the Class Inspector side panel" class="btn-ghost btn-sm">
+              Hide Inspector
+            </button>
             <button id="copy-mermaid-btn" type="button" class="btn-ghost btn-sm">Copy Source</button>
+            <button
+              id="arch-fullscreen-btn"
+              type="button"
+              aria-pressed="false"
+              aria-label="Toggle full screen class hierarchy"
+              title="Toggle full screen (Shift+F)"
+              class="btn-ghost btn-sm"
+            >
+              <svg id="fullscreen-icon-enter" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 11-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd" />
+              </svg>
+              <svg id="fullscreen-icon-exit" class="hidden h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M7 3a1 1 0 011 1v4a1 1 0 01-1 1H3a1 1 0 110-2h1.586L2.293 4.707a1 1 0 011.414-1.414L6 5.586V4a1 1 0 011-1zm6 0a1 1 0 011 1v1.586l2.293-2.293a1 1 0 111.414 1.414L15.414 7H17a1 1 0 110 2h-4a1 1 0 01-1-1V4a1 1 0 011-1zM3 11h4a1 1 0 011 1v4a1 1 0 11-2 0v-1.586l-2.293 2.293a1 1 0 01-1.414-1.414L4.586 13H3a1 1 0 110-2zm10 0h4a1 1 0 110 2h-1.586l2.293 2.293a1 1 0 01-1.414 1.414L14 14.414V16a1 1 0 11-2 0v-4a1 1 0 011-1z" clip-rule="evenodd" />
+              </svg>
+              <span id="fullscreen-btn-label">Full Screen</span>
+            </button>
           </div>
         </div>
 
         <!-- Cytoscape Graph + Inspector -->
         <div id="arch-graph-view" class="space-y-4">
           <div id="arch-graph-toolbar" class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/90 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/80"></div>
-          <div class="flex flex-col gap-4 lg:flex-row">
+          <div id="arch-graph-split" class="flex flex-col gap-4 lg:flex-row">
             <div class="relative flex-1 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 graph-canvas-bg">
               <div id="cy-graph-canvas" class="h-[70vh] min-h-[480px] w-full"></div>
               <div id="graph-focus-banner" class="hidden absolute left-3 top-3 z-10 flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-white/95 px-3 py-1.5 text-xs text-indigo-800 shadow-lg dark:bg-slate-900/95 dark:text-indigo-200">
