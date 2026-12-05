@@ -24,6 +24,7 @@ def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
     assert "/static/vendor/chart.umd.min.js" in response.text
     assert "/static/vendor/mermaid.min.js" in response.text
     assert "/static/vendor/cytoscape.min.js" in response.text
+    assert "/static/js/class_graph.js" in response.text
     assert "PyOOP-Auditor" in response.text
     assert "What's Good" in response.text
     assert "What's Bad" in response.text
@@ -44,6 +45,7 @@ def test_static_compiled_css_is_served_and_non_empty() -> None:
         "/static/vendor/dagre.min.js",
         "/static/vendor/cytoscape.min.js",
         "/static/vendor/cytoscape-dagre.js",
+        "/static/js/class_graph.js",
     ):
         asset_resp = client.get(vendor_asset)
         assert asset_resp.status_code == 200, f"Missing vendor bundle: {vendor_asset}"
