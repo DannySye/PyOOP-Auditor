@@ -12,13 +12,18 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
-    """GET / must render HTML referencing local output.css and never cdn.tailwindcss.com."""
+    """GET / must render HTML referencing local bundles and never external CDNs."""
     client = TestClient(create_app())
     response = client.get("/")
 
     assert response.status_code == 200
     assert "cdn.tailwindcss.com" not in response.text
+    assert "cdn." not in response.text
+    assert "jsdelivr" not in response.text
     assert "/static/css/output.css" in response.text
+    assert "/static/vendor/chart.umd.min.js" in response.text
+    assert "/static/vendor/mermaid.min.js" in response.text
+    assert "/static/vendor/cytoscape.min.js" in response.text
     assert "PyOOP-Auditor" in response.text
     assert "What's Good" in response.text
     assert "What's Bad" in response.text
@@ -26,12 +31,23 @@ def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
 
 
 def test_static_compiled_css_is_served_and_non_empty() -> None:
-    """GET /static/css/output.css must return the compiled Tailwind CSS bundle."""
+    """GET /static/css/output.css and /static/vendor/*.js must return non-empty local bundles."""
     client = TestClient(create_app())
     response = client.get("/static/css/output.css")
 
     assert response.status_code == 200
     assert len(response.text.strip()) > 100
+
+    for vendor_asset in (
+        "/static/vendor/chart.umd.min.js",
+        "/static/vendor/mermaid.min.js",
+        "/static/vendor/dagre.min.js",
+        "/static/vendor/cytoscape.min.js",
+        "/static/vendor/cytoscape-dagre.js",
+    ):
+        asset_resp = client.get(vendor_asset)
+        assert asset_resp.status_code == 200, f"Missing vendor bundle: {vendor_asset}"
+        assert len(asset_resp.text.strip()) > 100
 
 
 def test_post_api_audit_valid_and_broken_syntax_and_invalid_path(tmp_path: Path) -> None:

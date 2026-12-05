@@ -5,10 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}PyOOP-Auditor — Static OOP Architecture Analyzer{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='/css/output.css') }}" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js" defer></script>
+  <script src="{{ url_for('static', path='/vendor/chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', path='/vendor/mermaid.min.js') }}" defer></script>
+  <script src="{{ url_for('static', path='/vendor/dagre.min.js') }}" defer></script>
+  <script src="{{ url_for('static', path='/vendor/cytoscape.min.js') }}" defer></script>
+  <script src="{{ url_for('static', path='/vendor/cytoscape-dagre.js') }}" defer></script>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-indigo-300"
+  >
+    Skip to results
+  </a>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" role="status"></div>
   <div class="min-h-screen flex flex-col">
     {% block content %}{% endblock %}
   </div>

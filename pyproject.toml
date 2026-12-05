@@ -36,6 +36,7 @@ pyoop_auditor = [
     "web/templates/*.html",
     "web/static/css/*.css",
     "web/static/js/*.js",
+    "web/static/vendor/*.js",
 ]
 
 [tool.pytest.ini_options]
