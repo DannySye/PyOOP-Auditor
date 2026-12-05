@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: "class",
   content: [
     "./src/pyoop_auditor/web/templates/**/*.html",
     "./src/pyoop_auditor/web/static/js/**/*.js"

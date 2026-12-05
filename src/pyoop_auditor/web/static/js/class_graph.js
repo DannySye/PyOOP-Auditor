@@ -11,6 +11,7 @@
     graph: null,
     findings: [],
     reducedMotion: false,
+    isDark: true,
     onOpenFinding: null,
     onOpenFindingsForFile: null,
     selectedNodeId: null,
@@ -54,10 +55,12 @@
   }
 
   function kindChip(kind) {
-    if (kind === "abstract") return '<span class="chip border-indigo-500/40 bg-indigo-500/15 text-indigo-200">abstract</span>';
+    if (kind === "abstract") {
+      return '<span class="chip border-indigo-500/35 bg-indigo-500/10 text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-200">abstract</span>';
+    }
     if (kind === "exception") return '<span class="chip-bad">exception</span>';
     if (kind === "external") return '<span class="chip-neutral">external</span>';
-    return '<span class="chip border-slate-600 bg-slate-800 text-slate-200">class</span>';
+    return '<span class="chip border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">class</span>';
   }
 
   function severityChip(sev) {
@@ -158,14 +161,14 @@
     return elements;
   }
 
-  function buildCytoscapeStyles() {
+  function buildCytoscapeStyles(isDark = true) {
     return [
       {
         selector: "node[?isPackage]",
         style: {
-          "background-color": "#0f172a",
-          "background-opacity": 0.45,
-          "border-color": "#334155",
+          "background-color": isDark ? "#0f172a" : "#e2e8f0",
+          "background-opacity": isDark ? 0.45 : 0.4,
+          "border-color": isDark ? "#334155" : "#cbd5e1",
           "border-width": 1,
           "border-style": "dashed",
           shape: "roundrectangle",
@@ -175,15 +178,15 @@
           "text-margin-y": -6,
           "font-size": 11,
           "font-family": "ui-monospace, monospace",
-          color: "#94a3b8",
+          color: isDark ? "#94a3b8" : "#475569",
           padding: "20px",
         },
       },
       {
         selector: "node[!isPackage]",
         style: {
-          "background-color": "#0f172a",
-          "border-color": "#475569",
+          "background-color": isDark ? "#0f172a" : "#ffffff",
+          "border-color": isDark ? "#475569" : "#94a3b8",
           "border-width": 1.5,
           shape: "roundrectangle",
           width: "data(nodeWidth)",
@@ -195,58 +198,58 @@
           "text-halign": "center",
           "font-size": 11,
           "font-family": "ui-sans-serif, system-ui, sans-serif",
-          color: "#e2e8f0",
+          color: isDark ? "#e2e8f0" : "#0f172a",
         },
       },
       {
         selector: 'node[kind = "abstract"]',
         style: {
-          "background-color": "#1e1b4b",
-          "border-color": "#818cf8",
+          "background-color": isDark ? "#1e1b4b" : "#eef2ff",
+          "border-color": isDark ? "#818cf8" : "#6366f1",
           "border-style": "dashed",
           "border-width": 2,
-          color: "#e0e7ff",
+          color: isDark ? "#e0e7ff" : "#312e81",
         },
       },
       {
         selector: 'node[kind = "exception"]',
         style: {
-          "background-color": "#26121d",
-          "border-color": "#fb7185",
-          color: "#fecdd3",
+          "background-color": isDark ? "#26121d" : "#fff1f2",
+          "border-color": isDark ? "#fb7185" : "#e11d48",
+          color: isDark ? "#fecdd3" : "#881337",
         },
       },
       {
         selector: 'node[kind = "external"]',
         style: {
-          "background-color": "#020617",
-          "border-color": "#475569",
+          "background-color": isDark ? "#020617" : "#f1f5f9",
+          "border-color": isDark ? "#475569" : "#94a3b8",
           "border-style": "dotted",
           "border-width": 1,
           shape: "round-tag",
           padding: "8px",
           "font-size": 10,
-          color: "#94a3b8",
+          color: isDark ? "#94a3b8" : "#475569",
         },
       },
       {
         selector: 'node[worst_severity = "error"]',
         style: {
-          "border-color": "#fb7185",
+          "border-color": isDark ? "#fb7185" : "#e11d48",
           "border-width": 2.5,
         },
       },
       {
         selector: 'node[worst_severity = "warning"]',
         style: {
-          "border-color": "#fbbf24",
+          "border-color": isDark ? "#fbbf24" : "#d97706",
           "border-width": 2.5,
         },
       },
       {
         selector: 'node[worst_severity = "info"]',
         style: {
-          "border-color": "#38bdf8",
+          "border-color": isDark ? "#38bdf8" : "#0284c7",
           "border-width": 2,
         },
       },
@@ -254,20 +257,20 @@
         selector: "edge",
         style: {
           width: 1.5,
-          "line-color": "#64748b",
+          "line-color": isDark ? "#64748b" : "#94a3b8",
           "curve-style": "bezier",
           "source-arrow-shape": "triangle",
           "source-arrow-fill": "hollow",
-          "source-arrow-color": "#64748b",
+          "source-arrow-color": isDark ? "#64748b" : "#94a3b8",
           "arrow-scale": 1.1,
         },
       },
       {
         selector: ".highlighted",
         style: {
-          "border-color": "#a5b4fc",
-          "line-color": "#818cf8",
-          "source-arrow-color": "#818cf8",
+          "border-color": isDark ? "#a5b4fc" : "#4f46e5",
+          "line-color": isDark ? "#818cf8" : "#4f46e5",
+          "source-arrow-color": isDark ? "#818cf8" : "#4f46e5",
           "border-width": 2.5,
           "z-index": 20,
         },
@@ -275,9 +278,9 @@
       {
         selector: "node:selected",
         style: {
-          "border-color": "#38bdf8",
+          "border-color": isDark ? "#38bdf8" : "#0284c7",
           "border-width": 3,
-          "overlay-color": "#38bdf8",
+          "overlay-color": isDark ? "#38bdf8" : "#0284c7",
           "overlay-opacity": 0.14,
         },
       },
@@ -386,33 +389,33 @@
     instance.inspectorEl.innerHTML = `
       <div class="space-y-4">
         <div>
-          <h3 class="text-sm font-semibold text-slate-100">Class Inspector</h3>
-          <p class="mt-1 text-xs leading-relaxed text-slate-300">
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Class Inspector</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             Click any class node to inspect its attributes, methods, inheritance lineage, and findings. Double-click a node to isolate its lineage.
           </p>
         </div>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
-            <span class="text-slate-400">Project Classes</span>
-            <p class="mt-0.5 font-mono text-base font-semibold text-slate-100">${projectNodes.length}</p>
+          <div class="rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+            <span class="text-slate-600 dark:text-slate-400">Project Classes</span>
+            <p class="mt-0.5 font-mono text-base font-semibold text-slate-900 dark:text-slate-100">${projectNodes.length}</p>
           </div>
-          <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
-            <span class="text-slate-400">Packages</span>
-            <p class="mt-0.5 font-mono text-base font-semibold text-slate-100">${packages.length}</p>
+          <div class="rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+            <span class="text-slate-600 dark:text-slate-400">Packages</span>
+            <p class="mt-0.5 font-mono text-base font-semibold text-slate-900 dark:text-slate-100">${packages.length}</p>
           </div>
-          <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
-            <span class="text-slate-400">Abstract / ABC</span>
-            <p class="mt-0.5 font-mono text-base font-semibold text-indigo-300">${abstractCount}</p>
+          <div class="rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+            <span class="text-slate-600 dark:text-slate-400">Abstract / ABC</span>
+            <p class="mt-0.5 font-mono text-base font-semibold text-indigo-700 dark:text-indigo-300">${abstractCount}</p>
           </div>
-          <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
-            <span class="text-slate-400">Max Depth</span>
-            <p class="mt-0.5 font-mono text-base font-semibold ${maxDepth > 3 ? "text-amber-300" : "text-emerald-300"}">${maxDepth}</p>
+          <div class="rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+            <span class="text-slate-600 dark:text-slate-400">Max Depth</span>
+            <p class="mt-0.5 font-mono text-base font-semibold ${maxDepth > 3 ? "tone-warn" : "tone-good"}">${maxDepth}</p>
           </div>
         </div>
         ${
           withFindings > 0
-            ? `<p class="rounded-lg border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">${withFindings} class(es) have active OOP findings. Enable <strong>Issues only</strong> in the toolbar to isolate them.</p>`
-            : `<p class="rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200">All ${projectNodes.length} classes pass OOP rules cleanly.</p>`
+            ? `<p class="rounded-lg border border-amber-500/30 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/20 dark:text-amber-200">${withFindings} class(es) have active OOP findings. Enable <strong>Issues only</strong> in the toolbar to isolate them.</p>`
+            : `<p class="rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950/20 dark:text-emerald-200">All ${projectNodes.length} classes pass OOP rules cleanly.</p>`
         }
       </div>
     `;
@@ -440,12 +443,12 @@
     const shortFile = nodeData.file_path ? nodeData.file_path.split("/").slice(-2).join("/") : "";
 
     const renderRelPills = (ids, emptyLabel) => {
-      if (ids.length === 0) return `<span class="text-xs text-slate-400">${emptyLabel}</span>`;
+      if (ids.length === 0) return `<span class="text-xs text-slate-500 dark:text-slate-400">${emptyLabel}</span>`;
       return ids
         .map((id) => {
           const target = nodesById.get(id);
           const label = target ? target.label : id;
-          return `<button type="button" data-nav-node="${escapeHtml(id)}" class="nav-node-btn chip-neutral hover:border-indigo-400 hover:text-white">${escapeHtml(label)}</button>`;
+          return `<button type="button" data-nav-node="${escapeHtml(id)}" class="nav-node-btn chip-neutral hover:border-indigo-500 hover:text-indigo-700 dark:hover:border-indigo-400 dark:hover:text-white">${escapeHtml(label)}</button>`;
         })
         .join(" ");
     };
@@ -454,63 +457,63 @@
       ? `<ul class="space-y-1 font-mono text-[11px]">${attrs
           .map(
             (a) => `
-          <li class="flex items-center justify-between gap-2 rounded bg-slate-900/70 px-2 py-1 text-slate-200">
-            <span><span class="text-indigo-300">${visSymbol[a.visibility] || "+"}</span> ${escapeHtml(a.name)}</span>
-            ${a.is_property_backed ? '<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">@property</span>' : ""}
+          <li class="flex items-center justify-between gap-2 rounded border border-slate-200 bg-white px-2 py-1 text-slate-800 dark:border-transparent dark:bg-slate-900/70 dark:text-slate-200">
+            <span><span class="text-indigo-600 dark:text-indigo-300">${visSymbol[a.visibility] || "+"}</span> ${escapeHtml(a.name)}</span>
+            ${a.is_property_backed ? '<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-800 dark:text-emerald-300">@property</span>' : ""}
           </li>`
           )
           .join("")}</ul>`
-      : '<p class="text-xs text-slate-400">No attributes extracted.</p>';
+      : '<p class="text-xs text-slate-500 dark:text-slate-400">No attributes extracted.</p>';
 
     const methodsHtml = methods.length
       ? `<ul class="space-y-1 font-mono text-[11px]">${methods
           .map((m) => {
             const badges = [
-              m.is_abstract ? '<span class="rounded bg-indigo-500/20 px-1 text-[10px] text-indigo-300">abs</span>' : "",
-              m.is_property ? '<span class="rounded bg-emerald-500/20 px-1 text-[10px] text-emerald-300">prop</span>' : "",
-              m.is_static ? '<span class="rounded bg-slate-700 px-1 text-[10px] text-slate-300">static</span>' : "",
-              m.is_classmethod ? '<span class="rounded bg-slate-700 px-1 text-[10px] text-slate-300">cls</span>' : "",
+              m.is_abstract ? '<span class="rounded bg-indigo-500/15 px-1 text-[10px] text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300">abs</span>' : "",
+              m.is_property ? '<span class="rounded bg-emerald-500/15 px-1 text-[10px] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">prop</span>' : "",
+              m.is_static ? '<span class="rounded bg-slate-200 px-1 text-[10px] text-slate-700 dark:bg-slate-700 dark:text-slate-300">static</span>' : "",
+              m.is_classmethod ? '<span class="rounded bg-slate-200 px-1 text-[10px] text-slate-700 dark:bg-slate-700 dark:text-slate-300">cls</span>' : "",
             ]
               .filter(Boolean)
               .join(" ");
             return `
-              <li class="flex items-center justify-between gap-2 rounded bg-slate-900/70 px-2 py-1 text-slate-200">
-                <span class="truncate"><span class="text-indigo-300">${escapeHtml(m.visibility)}</span> ${escapeHtml(m.name)}(${escapeHtml((m.params || []).join(", "))})</span>
+              <li class="flex items-center justify-between gap-2 rounded border border-slate-200 bg-white px-2 py-1 text-slate-800 dark:border-transparent dark:bg-slate-900/70 dark:text-slate-200">
+                <span class="truncate"><span class="text-indigo-600 dark:text-indigo-300">${escapeHtml(m.visibility)}</span> ${escapeHtml(m.name)}(${escapeHtml((m.params || []).join(", "))})</span>
                 <span class="flex shrink-0 items-center gap-1">${badges}</span>
               </li>`;
           })
           .join("")}</ul>`
-      : '<p class="text-xs text-slate-400">No methods extracted.</p>';
+      : '<p class="text-xs text-slate-500 dark:text-slate-400">No methods extracted.</p>';
 
     const findingsHtml = classFindings.length
       ? `<ul class="space-y-2">${classFindings
           .map(
             (f, i) => `
-          <li class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5 text-xs">
+          <li class="rounded-lg border border-slate-200 bg-white p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/80">
             <div class="flex items-center justify-between gap-2">
               ${severityChip(f.severity)}
-              <button type="button" data-inspector-finding="${i}" class="inspector-finding-btn rounded text-[11px] font-medium text-indigo-300 hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">Show in Findings &rarr;</button>
+              <button type="button" data-inspector-finding="${i}" class="inspector-finding-btn rounded text-[11px] font-medium text-indigo-700 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-indigo-300 dark:hover:text-indigo-200">Show in Findings &rarr;</button>
             </div>
-            <p class="mt-1.5 text-slate-200">${escapeHtml(f.message)}</p>
+            <p class="mt-1.5 text-slate-800 dark:text-slate-200">${escapeHtml(f.message)}</p>
           </li>`
           )
           .join("")}</ul>`
-      : '<p class="text-xs text-emerald-300">No findings on this class.</p>';
+      : '<p class="text-xs text-emerald-700 dark:text-emerald-300">No findings on this class.</p>';
 
     instance.inspectorEl.innerHTML = `
       <div class="max-h-[66vh] space-y-4 overflow-y-auto pr-1">
-        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               ${kindChip(nodeData.kind)}
               ${!nodeData.is_external ? severityChip(nodeData.worst_severity) : ""}
             </div>
-            <h3 class="mt-2 truncate font-mono text-base font-bold text-white" title="${escapeHtml(nodeData.id)}">${escapeHtml(nodeData.label)}</h3>
-            <p class="truncate font-mono text-[11px] text-slate-400">${escapeHtml(nodeData.module || "external")}</p>
+            <h3 class="mt-2 truncate font-mono text-base font-bold text-slate-900 dark:text-white" title="${escapeHtml(nodeData.id)}">${escapeHtml(nodeData.label)}</h3>
+            <p class="truncate font-mono text-[11px] text-slate-600 dark:text-slate-400">${escapeHtml(nodeData.module || "external")}</p>
             ${
               shortFile
                 ? `<div class="mt-1.5 flex items-center gap-2">
-                    <span class="font-mono text-[11px] text-slate-300">${escapeHtml(shortFile)}:${nodeData.line_number}</span>
+                    <span class="font-mono text-[11px] text-slate-700 dark:text-slate-300">${escapeHtml(shortFile)}:${nodeData.line_number}</span>
                     <button id="inspector-copy-loc-btn" type="button" class="btn-ghost btn-sm py-0 text-[10px]">Copy</button>
                   </div>`
                 : ""
@@ -520,7 +523,7 @@
         </div>
 
         <div class="space-y-2">
-          <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400">
             <span>Inherits From</span>
             <span>Depth ${nodeData.depth || 0}</span>
           </div>
@@ -528,7 +531,7 @@
         </div>
 
         <div class="space-y-2">
-          <div class="text-[11px] uppercase tracking-wider text-slate-400">Subclasses (${subIds.length})</div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400">Subclasses (${subIds.length})</div>
           <div class="flex flex-wrap gap-1.5">${renderRelPills(subIds, "No direct subclasses")}</div>
         </div>
 
@@ -536,21 +539,21 @@
           !nodeData.is_external
             ? `
           <div class="space-y-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400">Attributes (${attrs.length})</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400">Attributes (${attrs.length})</div>
             ${attrsHtml}
           </div>
 
           <div class="space-y-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400">Methods (${methods.length})</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400">Methods (${methods.length})</div>
             ${methodsHtml}
           </div>
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] uppercase tracking-wider text-slate-400">Class Findings (${classFindings.length})</span>
+              <span class="text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400">Class Findings (${classFindings.length})</span>
               ${
                 classFindings.length > 0
-                  ? '<button id="inspector-file-findings-btn" type="button" class="rounded text-[11px] text-indigo-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">Filter file</button>'
+                  ? '<button id="inspector-file-findings-btn" type="button" class="rounded text-[11px] text-indigo-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-indigo-300">Filter file</button>'
                   : ""
               }
             </div>
@@ -625,22 +628,22 @@
           list="graph-class-datalist"
           placeholder="Find class (Enter)..."
           aria-label="Search class in hierarchy"
-          class="w-44 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none"
+          class="input-control w-44 px-2.5 py-1.5 text-xs"
         />
         <datalist id="graph-class-datalist">${datalistOptions}</datalist>
 
         <select
           id="graph-pkg-filter"
           aria-label="Filter graph by package"
-          class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          class="input-control px-2.5 py-1.5 text-xs"
         >
           ${pkgOptions}
         </select>
 
-        <button id="graph-toggle-pkg" type="button" aria-pressed="${String(instance.filters.groupByPackage)}" class="seg-item border border-slate-800">Group packages</button>
-        <button id="graph-toggle-ext" type="button" aria-pressed="${String(instance.filters.hideExternal)}" class="seg-item border border-slate-800">Hide external</button>
-        <button id="graph-toggle-issues" type="button" aria-pressed="${String(instance.filters.issuesOnly)}" class="seg-item border border-slate-800">Issues only</button>
-        <button id="graph-toggle-abs" type="button" aria-pressed="${String(instance.filters.abstractOnly)}" class="seg-item border border-slate-800">Abstract only</button>
+        <button id="graph-toggle-pkg" type="button" aria-pressed="${String(instance.filters.groupByPackage)}" class="seg-item border border-slate-300 dark:border-slate-800">Group packages</button>
+        <button id="graph-toggle-ext" type="button" aria-pressed="${String(instance.filters.hideExternal)}" class="seg-item border border-slate-300 dark:border-slate-800">Hide external</button>
+        <button id="graph-toggle-issues" type="button" aria-pressed="${String(instance.filters.issuesOnly)}" class="seg-item border border-slate-300 dark:border-slate-800">Issues only</button>
+        <button id="graph-toggle-abs" type="button" aria-pressed="${String(instance.filters.abstractOnly)}" class="seg-item border border-slate-300 dark:border-slate-800">Abstract only</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5">
@@ -760,6 +763,7 @@
     instance.graph = graph;
     instance.findings = options.findings || [];
     instance.reducedMotion = Boolean(options.reducedMotion);
+    instance.isDark = options.isDark !== undefined ? Boolean(options.isDark) : true;
     instance.onOpenFinding = options.onOpenFinding || null;
     instance.onOpenFindingsForFile = options.onOpenFindingsForFile || null;
 
@@ -772,7 +776,7 @@
 
     if (typeof window.cytoscape === "undefined") {
       containerEl.innerHTML =
-        '<div class="flex h-full items-center justify-center p-6 text-xs text-slate-300">Graph engine unavailable. Switch to UML or Source view.</div>';
+        '<div class="flex h-full items-center justify-center p-6 text-xs text-slate-600 dark:text-slate-300">Graph engine unavailable. Switch to UML or Source view.</div>';
       return;
     }
 
@@ -781,7 +785,7 @@
     instance.cy = window.cytoscape({
       container: containerEl,
       elements: buildCytoscapeElements(),
-      style: buildCytoscapeStyles(),
+      style: buildCytoscapeStyles(instance.isDark),
       minZoom: 0.25,
       maxZoom: 2.5,
     });
@@ -841,9 +845,20 @@
     if (instance.cy) instance.cy.fit(undefined, 32);
   }
 
+  function setTheme(isDark) {
+    instance.isDark = Boolean(isDark);
+    if (instance.cy) {
+      instance.cy.style(buildCytoscapeStyles(instance.isDark)).update();
+    }
+  }
+
   function exportPng() {
     if (!instance.cy) return;
-    const dataUrl = instance.cy.png({ full: true, scale: 2, bg: "#020617" });
+    const dataUrl = instance.cy.png({
+      full: true,
+      scale: 2,
+      bg: instance.isDark ? "#020617" : "#f8fafc",
+    });
     const link = document.createElement("a");
     link.href = dataUrl;
     link.download = "pyoop-class-hierarchy.png";
@@ -865,5 +880,5 @@
     instance.selectedNodeId = null;
   }
 
-  window.ClassGraph = { mount, resize, fit, exportPng, destroy };
+  window.ClassGraph = { mount, resize, fit, setTheme, exportPng, destroy };
 })();

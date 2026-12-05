@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}PyOOP-Auditor — Static OOP Architecture Analyzer{% endblock %}</title>
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem("pyoop_auditor_theme");
+        const prefersDark = !window.matchMedia || window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.classList.add("dark");
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', path='/css/output.css') }}" />
   <script src="{{ url_for('static', path='/vendor/chart.umd.min.js') }}" defer></script>
   <script src="{{ url_for('static', path='/vendor/mermaid.min.js') }}" defer></script>
@@ -11,7 +25,7 @@
   <script src="{{ url_for('static', path='/vendor/cytoscape.min.js') }}" defer></script>
   <script src="{{ url_for('static', path='/vendor/cytoscape-dagre.js') }}" defer></script>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-150">
   <a
     href="#main-content"
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-indigo-300"

@@ -2,6 +2,7 @@
   "use strict";
 
   const RECENT_PATHS_KEY = "pyoop_auditor_recent_paths";
+  const THEME_KEY = "pyoop_auditor_theme";
   const RING_CIRCUMFERENCE = 2 * Math.PI * 50;
   const PILLAR_TOOLTIPS = {
     encapsulation: "Rewards _protected/__private attributes backed by @property; penalizes public mutable state.",
@@ -18,7 +19,7 @@
     archView: "graph",
     activeTab: "overview",
     umlZoom: 1,
-    mermaidInitialized: false,
+    mermaidTheme: null,
     expandedFindings: new Set(),
     collapsedFiles: new Set(),
     graphMountedForReport: false,
@@ -61,6 +62,10 @@
     exportMdBtn: document.getElementById("export-md-btn"),
     exportPngBtn: document.getElementById("export-png-btn"),
     exportMmdBtn: document.getElementById("export-mmd-btn"),
+    themeToggleBtn: document.getElementById("theme-toggle-btn"),
+    themeIconSun: document.getElementById("theme-icon-sun"),
+    themeIconMoon: document.getElementById("theme-icon-moon"),
+    themeToggleLabel: document.getElementById("theme-toggle-label"),
     tabsNav: document.getElementById("dashboard-tabs-nav"),
     tabButtons: Array.from(document.querySelectorAll('[role="tab"]')),
     tabPanels: {
@@ -158,10 +163,56 @@
     return "bad";
   }
 
+  function isDarkMode() {
+    return document.documentElement.classList.contains("dark");
+  }
+
+  function syncThemeButton() {
+    const dark = isDarkMode();
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.setAttribute("aria-pressed", String(dark));
+    }
+    if (els.themeIconSun) els.themeIconSun.classList.toggle("hidden", !dark);
+    if (els.themeIconMoon) els.themeIconMoon.classList.toggle("hidden", dark);
+    if (els.themeToggleLabel) {
+      els.themeToggleLabel.textContent = dark ? "Light" : "Dark";
+    }
+  }
+
+  function applyTheme(theme, { persist = true } = {}) {
+    const isDark = theme === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      } catch {
+        // Ignore storage errors in restricted contexts.
+      }
+    }
+    syncThemeButton();
+
+    if (state.report) {
+      const clamped = Math.max(0, Math.min(100, Number(state.report.score.overall_score || 0)));
+      if (els.scoreRingArc) {
+        els.scoreRingArc.setAttribute("stroke", toneStrokeHex(scoreTone(clamped)));
+      }
+      if (state.pillarView !== "cards") {
+        renderChart(state.report.score.rule_results);
+      }
+      if (window.ClassGraph && typeof window.ClassGraph.setTheme === "function") {
+        window.ClassGraph.setTheme(isDark);
+      }
+      renderMermaid(state.report.graph.mermaid_public || state.report.graph.mermaid);
+    }
+    announce(`Switched to ${isDark ? "dark" : "light"} mode.`);
+  }
+
   function toneStrokeHex(tone) {
-    if (tone === "good") return "#34d399";
-    if (tone === "warn") return "#fbbf24";
-    return "#fb7185";
+    const dark = isDarkMode();
+    if (tone === "good") return dark ? "#34d399" : "#059669";
+    if (tone === "warn") return dark ? "#fbbf24" : "#d97706";
+    return dark ? "#fb7185" : "#e11d48";
   }
 
   function verdictText(score) {
@@ -207,12 +258,10 @@
       els.pathErrorMsg.classList.add("hidden");
       els.pathErrorMsg.textContent = "";
       els.pathInput.classList.remove("border-rose-500", "focus:border-rose-500");
-      els.pathInput.classList.add("border-slate-700", "focus:border-indigo-500");
       return;
     }
     els.pathErrorMsg.textContent = message;
     els.pathErrorMsg.classList.remove("hidden");
-    els.pathInput.classList.remove("border-slate-700", "focus:border-indigo-500");
     els.pathInput.classList.add("border-rose-500", "focus:border-rose-500");
   }
 
@@ -220,9 +269,21 @@
     els.statusBanner.textContent = message;
     els.statusBanner.className = "rounded-lg border px-4 py-3 text-sm";
     if (kind === "error") {
-      els.statusBanner.classList.add("border-rose-500/40", "bg-rose-950/40", "text-rose-200");
+      els.statusBanner.classList.add(
+        "border-rose-500/40",
+        "bg-rose-50",
+        "text-rose-800",
+        "dark:bg-rose-950/40",
+        "dark:text-rose-200"
+      );
     } else {
-      els.statusBanner.classList.add("border-indigo-500/40", "bg-indigo-950/40", "text-indigo-200");
+      els.statusBanner.classList.add(
+        "border-indigo-500/40",
+        "bg-indigo-50",
+        "text-indigo-800",
+        "dark:bg-indigo-950/40",
+        "dark:text-indigo-200"
+      );
     }
   }
 
@@ -325,6 +386,7 @@
         inspectorEl: els.inspectorPanel,
         findings: state.report.score.findings || [],
         reducedMotion: prefersReducedMotion(),
+        isDark: isDarkMode(),
         onOpenFindingsForFile: (filePath) => {
           els.filterRule.value = "all";
           els.filterSeverity.value = "all";
@@ -421,7 +483,7 @@
     els.parseList.innerHTML = parseErrors
       .map((err) => {
         const line = err.line_number ? `:${err.line_number}` : "";
-        return `<li><span class="text-amber-300">${escapeHtml(err.file_path)}${escapeHtml(line)}</span> — ${escapeHtml(err.reason)}</li>`;
+        return `<li><span class="text-amber-700 dark:text-amber-300">${escapeHtml(err.file_path)}${escapeHtml(line)}</span> — ${escapeHtml(err.reason)}</li>`;
       })
       .join("");
   }
@@ -437,17 +499,17 @@
             type="button"
             data-pillar-rule="${escapeHtml(rule.rule_name)}"
             title="${escapeHtml(tooltip)}"
-            class="pillar-card-btn group rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 text-left transition hover:border-indigo-500/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            class="pillar-card-btn group rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-left transition hover:border-indigo-500/50 hover:bg-indigo-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-slate-800 dark:bg-slate-950/75 dark:hover:bg-slate-900"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 group-hover:text-white">${escapeHtml(rule.category)}</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-700 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">${escapeHtml(rule.category)}</span>
               <span class="chip-neutral px-1.5 py-0 text-[10px]">${weightPct}%</span>
             </div>
             <div class="mt-2.5 flex items-baseline justify-between gap-2">
               <span class="font-mono text-2xl font-bold tone-${tone}">${rule.score.toFixed(1)}</span>
-              <span class="text-[11px] text-slate-400">${rule.findings_count} finding(s)</span>
+              <span class="text-[11px] text-slate-600 dark:text-slate-400">${rule.findings_count} finding(s)</span>
             </div>
-            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div class="h-full rounded-full bar-${tone}" style="width: ${Math.max(0, Math.min(100, rule.score))}%"></div>
             </div>
           </button>
@@ -478,11 +540,15 @@
     const labels = ruleResults.map((r) => r.category);
     const values = ruleResults.map((r) => r.score);
     const isRadar = state.pillarView === "radar";
+    const dark = isDarkMode();
+    const tickColor = dark ? "#94a3b8" : "#475569";
+    const labelColor = dark ? "#e2e8f0" : "#0f172a";
+    const gridColor = dark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.18)";
     const barColors = values.map((v) => {
       const tone = scoreTone(v);
-      if (tone === "good") return "rgba(52, 211, 153, 0.75)";
-      if (tone === "warn") return "rgba(251, 191, 36, 0.75)";
-      return "rgba(251, 113, 133, 0.75)";
+      if (tone === "good") return dark ? "rgba(52, 211, 153, 0.75)" : "rgba(16, 185, 129, 0.85)";
+      if (tone === "warn") return dark ? "rgba(251, 191, 36, 0.75)" : "rgba(245, 158, 11, 0.85)";
+      return dark ? "rgba(251, 113, 133, 0.75)" : "rgba(244, 63, 94, 0.85)";
     });
 
     state.chartInstance = new window.Chart(els.chartCanvas.getContext("2d"), {
@@ -493,11 +559,11 @@
           {
             label: "OOP Score",
             data: values,
-            backgroundColor: isRadar ? "rgba(99, 102, 241, 0.25)" : barColors,
-            borderColor: isRadar ? "rgb(129, 140, 248)" : barColors,
+            backgroundColor: isRadar ? (dark ? "rgba(99, 102, 241, 0.25)" : "rgba(99, 102, 241, 0.2)") : barColors,
+            borderColor: isRadar ? (dark ? "rgb(129, 140, 248)" : "rgb(79, 70, 229)") : barColors,
             borderWidth: isRadar ? 2 : 1,
             borderRadius: isRadar ? 0 : 6,
-            pointBackgroundColor: "rgb(165, 180, 252)",
+            pointBackgroundColor: dark ? "rgb(165, 180, 252)" : "rgb(79, 70, 229)",
           },
         ],
       },
@@ -513,21 +579,21 @@
               r: {
                 min: 0,
                 max: 100,
-                ticks: { stepSize: 25, color: "#94a3b8", backdropColor: "transparent" },
-                grid: { color: "rgba(148, 163, 184, 0.15)" },
-                angleLines: { color: "rgba(148, 163, 184, 0.15)" },
-                pointLabels: { color: "#e2e8f0", font: { size: 11 } },
+                ticks: { stepSize: 25, color: tickColor, backdropColor: "transparent" },
+                grid: { color: gridColor },
+                angleLines: { color: gridColor },
+                pointLabels: { color: labelColor, font: { size: 11 } },
               },
             }
           : {
               x: {
                 min: 0,
                 max: 100,
-                ticks: { color: "#94a3b8" },
-                grid: { color: "rgba(148, 163, 184, 0.12)" },
+                ticks: { color: tickColor },
+                grid: { color: gridColor },
               },
               y: {
-                ticks: { color: "#e2e8f0", font: { size: 11 } },
+                ticks: { color: labelColor, font: { size: 11 } },
                 grid: { display: false },
               },
             },
@@ -557,17 +623,17 @@
 
     if (safeStrengths.length === 0) {
       els.strengthsList.innerHTML =
-        '<li class="insight-item border-slate-800 text-slate-300">No pillar scored &ge; 75 yet. Resolve top refactoring wins above to build architectural strengths.</li>';
+        '<li class="insight-item border-slate-200 text-slate-700 dark:border-slate-800 dark:text-slate-300">No pillar scored &ge; 75 yet. Resolve top refactoring wins above to build architectural strengths.</li>';
     } else {
       els.strengthsList.innerHTML = safeStrengths
         .map(
           (item) => `
             <li class="insight-item-good">
               <div class="flex items-start justify-between gap-3">
-                <span class="font-semibold text-emerald-200">${escapeHtml(item.title)}</span>
+                <span class="font-semibold text-emerald-900 dark:text-emerald-200">${escapeHtml(item.title)}</span>
                 <span class="chip-good shrink-0">${escapeHtml(item.metric_badge)}</span>
               </div>
-              <p class="mt-1.5 leading-relaxed text-slate-300">${escapeHtml(item.detail)}</p>
+              <p class="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-300">${escapeHtml(item.detail)}</p>
             </li>
           `
         )
@@ -576,17 +642,17 @@
 
     if (safeWeaknesses.length === 0) {
       els.weaknessesList.innerHTML =
-        '<li class="insight-item-good text-emerald-300">No major architectural weaknesses detected across evaluated OOP pillars.</li>';
+        '<li class="insight-item-good text-emerald-800 dark:text-emerald-300">No major architectural weaknesses detected across evaluated OOP pillars.</li>';
     } else {
       els.weaknessesList.innerHTML = safeWeaknesses
         .map(
           (item) => `
             <li class="insight-item-bad">
               <div class="flex items-start justify-between gap-3">
-                <span class="font-semibold text-rose-200">${escapeHtml(item.title)}</span>
+                <span class="font-semibold text-rose-900 dark:text-rose-200">${escapeHtml(item.title)}</span>
                 <span class="chip-bad shrink-0">${escapeHtml(item.metric_badge)}</span>
               </div>
-              <p class="mt-1.5 leading-relaxed text-slate-300">${escapeHtml(item.detail)}</p>
+              <p class="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-300">${escapeHtml(item.detail)}</p>
             </li>
           `
         )
@@ -624,8 +690,8 @@
       els.topWinsGainBadge.className = "chip-good";
       els.topWinsHeadline.textContent = "Every evaluated OOP pillar meets target governance thresholds.";
       els.topWinsList.innerHTML = `
-        <div class="flex items-center gap-3 rounded-lg border border-emerald-500/25 bg-slate-950/75 px-4 py-3 text-xs text-emerald-200">
-          <svg class="h-4 w-4 shrink-0 text-emerald-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <div class="flex items-center gap-3 rounded-lg border border-emerald-500/30 bg-white/80 px-4 py-3 text-xs text-emerald-800 dark:border-emerald-500/25 dark:bg-slate-950/75 dark:text-emerald-200">
+          <svg class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
           </svg>
           <span>No refactoring needed — no high-impact OOP violations were detected.</span>
@@ -636,7 +702,7 @@
 
     const gainText = Number(potentialGain || 0).toFixed(1);
     els.topWinsGainBadge.textContent = `+${gainText} pts potential`;
-    els.topWinsGainBadge.className = "chip border-indigo-400/40 bg-indigo-500/20 text-indigo-200";
+    els.topWinsGainBadge.className = "chip border-indigo-500/35 bg-indigo-500/15 text-indigo-800 dark:border-indigo-400/40 dark:bg-indigo-500/20 dark:text-indigo-200";
     els.topWinsHeadline.textContent =
       `Fixing these ${wins.length} high-impact issue(s) is estimated to raise your overall OOP score by +${gainText} points.`;
 
@@ -651,22 +717,22 @@
         const idx = indexByKey.get(findingKey(win));
         const pct = Math.max(8, Math.round((Number(win.estimated_impact || 0) / maxImpact) * 100));
         return `
-          <div class="flex flex-col gap-3 rounded-lg border border-indigo-500/30 bg-slate-950/75 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-col gap-3 rounded-lg border border-indigo-500/30 bg-white px-4 py-3 dark:bg-slate-950/75 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-bold text-indigo-300">#${rank + 1}</span>
+                <span class="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">#${rank + 1}</span>
                 <span class="chip-good">+${win.estimated_impact.toFixed(1)} pts</span>
-                <span class="font-mono text-xs text-slate-300">${escapeHtml(shortFile)}:${win.line_number}</span>
+                <span class="font-mono text-xs text-slate-600 dark:text-slate-300">${escapeHtml(shortFile)}:${win.line_number}</span>
               </div>
-              <p class="mt-1.5 text-xs text-slate-200">${escapeHtml(win.message)}</p>
-              <div class="mt-2 h-1 w-full max-w-xs overflow-hidden rounded-full bg-slate-800">
-                <div class="h-full rounded-full bg-indigo-400" style="width: ${pct}%"></div>
+              <p class="mt-1.5 text-xs text-slate-800 dark:text-slate-200">${escapeHtml(win.message)}</p>
+              <div class="mt-2 h-1 w-full max-w-xs overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div class="h-full rounded-full bg-indigo-500 dark:bg-indigo-400" style="width: ${pct}%"></div>
               </div>
             </div>
             <button
               type="button"
               data-jump-finding="${idx !== undefined ? idx : -1}"
-              class="jump-to-fix-btn btn-ghost btn-sm shrink-0 border-indigo-500/40 text-indigo-200 hover:bg-indigo-600/30"
+              class="jump-to-fix-btn btn-ghost btn-sm shrink-0 border-indigo-500/40 text-indigo-700 hover:bg-indigo-50 dark:text-indigo-200 dark:hover:bg-indigo-600/30"
             >
               Jump to Fix
             </button>
@@ -707,28 +773,42 @@
     els.mermaidRaw.textContent = state.report.graph.mermaid || mermaidText;
     if (typeof window.mermaid === "undefined") {
       els.mermaidView.innerHTML =
-        '<p class="text-slate-300">Mermaid library unavailable. Switch to "Source" to inspect diagram syntax.</p>';
+        '<p class="text-slate-600 dark:text-slate-300">Mermaid library unavailable. Switch to "Source" to inspect diagram syntax.</p>';
       return;
     }
 
-    if (!state.mermaidInitialized) {
+    const dark = isDarkMode();
+    const themeTag = dark ? "dark" : "light";
+    if (state.mermaidTheme !== themeTag) {
       window.mermaid.initialize({
         startOnLoad: false,
         theme: "base",
         securityLevel: "strict",
-        themeVariables: {
-          darkMode: true,
-          background: "#020617",
-          primaryColor: "#0f172a",
-          primaryTextColor: "#e2e8f0",
-          primaryBorderColor: "#6366f1",
-          lineColor: "#64748b",
-          secondaryColor: "#1e293b",
-          tertiaryColor: "#0f172a",
-          fontFamily: "ui-sans-serif, system-ui, sans-serif",
-        },
+        themeVariables: dark
+          ? {
+              darkMode: true,
+              background: "#020617",
+              primaryColor: "#0f172a",
+              primaryTextColor: "#e2e8f0",
+              primaryBorderColor: "#6366f1",
+              lineColor: "#64748b",
+              secondaryColor: "#1e293b",
+              tertiaryColor: "#0f172a",
+              fontFamily: "ui-sans-serif, system-ui, sans-serif",
+            }
+          : {
+              darkMode: false,
+              background: "#f8fafc",
+              primaryColor: "#ffffff",
+              primaryTextColor: "#0f172a",
+              primaryBorderColor: "#4f46e5",
+              lineColor: "#64748b",
+              secondaryColor: "#e2e8f0",
+              tertiaryColor: "#f1f5f9",
+              fontFamily: "ui-sans-serif, system-ui, sans-serif",
+            },
       });
-      state.mermaidInitialized = true;
+      state.mermaidTheme = themeTag;
     }
 
     try {
@@ -738,7 +818,7 @@
       state.umlZoom = 1;
       applyUmlZoom();
     } catch (err) {
-      els.mermaidView.innerHTML = `<p class="text-rose-300">Unable to render Mermaid SVG (${escapeHtml(err.message)}). Inspect raw Source instead.</p>`;
+      els.mermaidView.innerHTML = `<p class="text-rose-700 dark:text-rose-300">Unable to render Mermaid SVG (${escapeHtml(err.message)}). Inspect raw Source instead.</p>`;
     }
   }
 
@@ -769,10 +849,10 @@
     const tokenRegex =
       /(#[^\n]*)|(&quot;(?:\\.|[^&]|&(?!quot;))*?&quot;|&#39;(?:\\.|[^&]|&(?!#39;))*?&#39;)|(@[A-Za-z_][A-Za-z0-9_.]*)|\b(class|def|return|try|except|finally|raise|if|elif|else|for|while|in|import|from|as|with|pass|None|True|False|self|super|property|abstractmethod)\b/g;
     return escapeHtml(code || "").replace(tokenRegex, (match, comment, str, dec, kw) => {
-      if (comment) return `<span class="text-slate-400 italic">${comment}</span>`;
-      if (str) return `<span class="text-amber-300">${str}</span>`;
-      if (dec) return `<span class="text-sky-300">${dec}</span>`;
-      if (kw) return `<span class="text-indigo-300 font-semibold">${kw}</span>`;
+      if (comment) return `<span class="text-slate-500 italic dark:text-slate-400">${comment}</span>`;
+      if (str) return `<span class="text-amber-700 dark:text-amber-300">${str}</span>`;
+      if (dec) return `<span class="text-sky-700 dark:text-sky-300">${dec}</span>`;
+      if (kw) return `<span class="font-semibold text-indigo-700 dark:text-indigo-300">${kw}</span>`;
       return match;
     });
   }
@@ -795,7 +875,7 @@
         data-toggle-fix="${idx}"
         aria-expanded="${String(isExpanded)}"
         aria-controls="${drawerId}"
-        class="toggle-fix-btn btn-ghost btn-sm border-indigo-500/40 text-indigo-200 hover:bg-indigo-500/20"
+        class="toggle-fix-btn btn-ghost btn-sm border-indigo-500/40 text-indigo-700 hover:bg-indigo-50 dark:text-indigo-200 dark:hover:bg-indigo-500/20"
       >
         ${isExpanded ? "Hide Fix" : hasSnippets ? "View Fix" : "Details"}
       </button>
@@ -803,27 +883,27 @@
 
     const drawerHtml = isExpanded
       ? `
-        <div id="${drawerId}" class="mt-3 space-y-3 border-t border-slate-800 pt-3">
-          <div class="rounded-lg border border-indigo-500/25 bg-indigo-950/20 px-3.5 py-2.5 text-xs text-slate-200">
-            <span class="font-semibold text-indigo-300">Recommendation:</span> ${escapeHtml(item.recommendation)}
+        <div id="${drawerId}" class="mt-3 space-y-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div class="rounded-lg border border-indigo-500/25 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-slate-800 dark:bg-indigo-950/20 dark:text-slate-200">
+            <span class="font-semibold text-indigo-700 dark:text-indigo-300">Recommendation:</span> ${escapeHtml(item.recommendation)}
           </div>
           ${
             hasSnippets
               ? `
             <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div class="rounded-lg border border-rose-500/30 bg-slate-900 p-3">
+              <div class="rounded-lg border border-rose-500/30 bg-slate-50 p-3 dark:bg-slate-900">
                 <div class="mb-2 flex items-center justify-between">
-                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">Before</span>
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Before</span>
                   <button type="button" data-copy-before="${idx}" class="copy-before-btn btn-ghost btn-sm py-0.5 text-[11px]">Copy</button>
                 </div>
-                <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-slate-200">${highlightPython(item.before_snippet || "")}</pre>
+                <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">${highlightPython(item.before_snippet || "")}</pre>
               </div>
-              <div class="rounded-lg border border-emerald-500/30 bg-slate-900 p-3">
+              <div class="rounded-lg border border-emerald-500/30 bg-slate-50 p-3 dark:bg-slate-900">
                 <div class="mb-2 flex items-center justify-between">
-                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">After (Recommended)</span>
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">After (Recommended)</span>
                   <button type="button" data-copy-after="${idx}" class="copy-after-btn btn-ghost btn-sm py-0.5 text-[11px]">Copy</button>
                 </div>
-                <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-100">${highlightPython(item.after_snippet || "")}</pre>
+                <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-900 dark:text-emerald-100">${highlightPython(item.after_snippet || "")}</pre>
               </div>
             </div>
           `
@@ -834,17 +914,17 @@
       : "";
 
     return `
-      <article id="finding-row-${idx}" class="rounded-xl border border-slate-800 bg-slate-950/75 p-4 transition hover:border-slate-700">
+      <article id="finding-row-${idx}" class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/75 dark:hover:border-slate-700">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             ${severityChip(item.severity)}
-            <span class="chip-neutral text-indigo-200">${escapeHtml(item.rule_name)}</span>
+            <span class="chip-neutral text-indigo-700 dark:text-indigo-200">${escapeHtml(item.rule_name)}</span>
             <button
               type="button"
               data-copy-loc="${escapeHtml(item.file_path)}:${item.line_number}"
               title="Copy ${escapeHtml(item.file_path)}:${item.line_number}"
               aria-label="Copy location ${escapeHtml(locationText)}"
-              class="copy-loc-btn inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-slate-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              class="copy-loc-btn inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-700 hover:border-slate-400 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
             >
               ${escapeHtml(locationText)}
             </button>
@@ -854,7 +934,7 @@
             ${toggleBtn}
           </div>
         </div>
-        <p class="mt-2.5 text-xs leading-relaxed text-slate-200">${escapeHtml(item.message)}</p>
+        <p class="mt-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200">${escapeHtml(item.message)}</p>
         ${drawerHtml}
       </article>
     `;
@@ -917,7 +997,7 @@
 
     if (filtered.length === 0) {
       els.findingsListContainer.innerHTML = `
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-6 text-center text-xs text-slate-300">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950/75 dark:text-slate-300">
           <p>No findings match the current filters.</p>
           <button id="clear-findings-filters-btn" type="button" class="btn-ghost btn-sm mt-3">Clear Filters</button>
         </div>
@@ -948,17 +1028,17 @@
           const isCollapsed = state.collapsedFiles.has(filePath);
           const shortFile = filePath.split("/").slice(-3).join("/");
           return `
-            <div class="rounded-xl border border-slate-800 bg-slate-900/50">
+            <div class="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/50">
               <button
                 type="button"
                 data-toggle-file="${escapeHtml(filePath)}"
                 aria-expanded="${String(!isCollapsed)}"
-                class="toggle-file-group-btn flex w-full items-center justify-between rounded-t-xl px-4 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-800/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                class="toggle-file-group-btn flex w-full items-center justify-between rounded-t-xl px-4 py-2.5 text-left text-xs font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-slate-200 dark:hover:bg-slate-800/50"
               >
                 <span class="font-mono">${escapeHtml(shortFile)}</span>
                 <span class="chip-neutral">${entries.length}</span>
               </button>
-              <div class="${isCollapsed ? "hidden" : "space-y-3 border-t border-slate-800 p-3"}">
+              <div class="${isCollapsed ? "hidden" : "space-y-3 border-t border-slate-200 p-3 dark:border-slate-800"}">
                 ${entries.map(({ item, idx }) => renderFindingCard(item, idx)).join("")}
               </div>
             </div>
@@ -1154,7 +1234,14 @@
   }
 
   // Event bindings
+  syncThemeButton();
   renderRecentPaths();
+
+  if (els.themeToggleBtn) {
+    els.themeToggleBtn.addEventListener("click", () => {
+      applyTheme(isDarkMode() ? "light" : "dark");
+    });
+  }
 
   els.form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1212,7 +1299,7 @@
     if (!els.folderModalList) return;
     els.folderModalError.classList.add("hidden");
     els.folderModalError.textContent = "";
-    els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-400">Loading folders...</p>';
+    els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">Loading folders...</p>';
 
     try {
       const query = dirPath ? `?path=${encodeURIComponent(dirPath)}` : "";
@@ -1234,7 +1321,7 @@
 
       const dirs = data.directories || [];
       if (dirs.length === 0) {
-        els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-400">No subdirectories in this folder.</p>';
+        els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">No subdirectories in this folder.</p>';
         return;
       }
 
@@ -1244,10 +1331,10 @@
             <button
               type="button"
               data-dir-path="${escapeHtml(dir.path)}"
-              class="modal-dir-item flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              class="modal-dir-item flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-800 transition hover:bg-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:text-slate-200 dark:hover:bg-slate-800/80"
             >
               <span class="flex min-w-0 items-center gap-2">
-                <svg class="h-4 w-4 shrink-0 text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <svg class="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
                 </svg>
                 <span class="truncate font-mono">${escapeHtml(dir.name)}</span>

@@ -24,12 +24,13 @@ def test_output_css_contains_sentinel_classes() -> None:
         ("chip-good", ".chip-good"),
         ("tab-btn", ".tab-btn"),
         ("skeleton", ".skeleton"),
+        ("dark:bg-slate-950", r".dark\:bg-slate-950:is(.dark *)"),
         ("space-y-3", ".space-y-3"),
         ("p-3", ".p-3"),
         ("shrink-0", ".shrink-0"),
         ("lg:grid-cols-2", r".lg\:grid-cols-2"),
         ("border-emerald-500/30", r".border-emerald-500\/30"),
-        ("bg-slate-950/75", r".bg-slate-950\/75"),
+        ("dark:bg-slate-950/75", r".dark\:bg-slate-950\/75:is(.dark *)"),
     ]
 
     for raw_cls, compiled_selector in sentinel_classes:

@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
 {% block content %}
-<header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
   <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-500/40 bg-indigo-500/15 font-mono text-sm font-bold text-indigo-300">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 font-mono text-sm font-bold text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300">
             AST
           </div>
           <div>
-            <h1 class="text-base font-semibold tracking-tight text-white sm:text-lg">PyOOP-Auditor</h1>
-            <p class="text-xs text-slate-400">Static Python AST Object-Oriented Design Analyzer</p>
+            <h1 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white sm:text-lg">PyOOP-Auditor</h1>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Static Python AST Object-Oriented Design Analyzer</p>
           </div>
         </div>
       </div>
@@ -30,7 +30,7 @@
               placeholder="/path/to/python/project"
               aria-describedby="path-error-msg"
               required
-              class="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pl-3.5 pr-10 font-mono text-sm text-slate-100 placeholder-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              class="input-control w-full py-2 pl-3.5 pr-10 font-mono text-sm"
             />
             <span
               class="kbd pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 sm:inline-flex"
@@ -39,7 +39,7 @@
             >/</span>
           </div>
           <datalist id="recent-paths-list"></datalist>
-          <p id="path-error-msg" class="mt-1 hidden text-xs text-rose-300" role="alert"></p>
+          <p id="path-error-msg" class="mt-1 hidden text-xs text-rose-700 dark:text-rose-300" role="alert"></p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -49,7 +49,7 @@
             title="Open file manager to select a folder"
             class="btn-ghost"
           >
-            <svg class="h-4 w-4 text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg class="h-4 w-4 text-indigo-600 dark:text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
             </svg>
             <span>Browse…</span>
@@ -78,7 +78,7 @@
               class="btn-ghost"
             >
               <span>Export</span>
-              <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
               </svg>
             </button>
@@ -86,33 +86,50 @@
               id="export-dropdown"
               role="menu"
               aria-labelledby="export-menu-btn"
-              class="hidden absolute right-0 z-40 mt-2 w-52 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-xl"
+              class="hidden absolute right-0 z-40 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
             >
-              <button id="export-json-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-200 hover:bg-slate-800">
+              <button id="export-json-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Download JSON Report</span>
-                <span class="font-mono text-[10px] text-slate-400">.json</span>
+                <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">.json</span>
               </button>
-              <button id="export-md-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-200 hover:bg-slate-800">
+              <button id="export-md-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Download Markdown</span>
-                <span class="font-mono text-[10px] text-slate-400">.md</span>
+                <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">.md</span>
               </button>
-              <button id="export-png-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-200 hover:bg-slate-800">
+              <button id="export-png-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Download Graph Image</span>
-                <span class="font-mono text-[10px] text-slate-400">.png</span>
+                <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">.png</span>
               </button>
-              <button id="export-mmd-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-200 hover:bg-slate-800">
+              <button id="export-mmd-btn" type="button" role="menuitem" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Download Mermaid Source</span>
-                <span class="font-mono text-[10px] text-slate-400">.mmd</span>
+                <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400">.mmd</span>
               </button>
             </div>
           </div>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Toggle color theme"
+            aria-pressed="true"
+            title="Switch between light and dark mode"
+            class="btn-ghost px-2.5"
+          >
+            <svg id="theme-icon-sun" class="h-4 w-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+            </svg>
+            <svg id="theme-icon-moon" class="hidden h-4 w-4 text-slate-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+            </svg>
+            <span id="theme-toggle-label" class="sr-only sm:not-sr-only sm:text-xs">Light</span>
+          </button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Tab Navigation (shown after first audit) -->
-  <nav id="dashboard-tabs-nav" class="hidden border-t border-slate-800/80 bg-slate-950/70" aria-label="Dashboard sections">
+  <nav id="dashboard-tabs-nav" class="hidden border-t border-slate-200 bg-slate-50/80 dark:border-slate-800/80 dark:bg-slate-950/70" aria-label="Dashboard sections">
     <div class="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8" role="tablist">
       <button
         id="tab-overview"
@@ -160,19 +177,19 @@
   <div id="status-banner" class="hidden rounded-lg border px-4 py-3 text-sm" role="alert"></div>
 
   <!-- Collapsible ModuleParseError Warning Banner -->
-  <section id="parse-errors-banner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/30">
+  <section id="parse-errors-banner" class="hidden rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-950/30">
     <button
       id="toggle-parse-errors-btn"
       type="button"
-      class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-amber-200 hover:bg-amber-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-amber-900 hover:bg-amber-100/70 dark:text-amber-200 dark:hover:bg-amber-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       aria-expanded="false"
       aria-controls="parse-errors-details"
     >
       <span id="parse-errors-summary">Non-fatal syntax/parse warnings detected</span>
-      <span id="parse-errors-chevron" class="font-mono text-xs text-amber-300">[Show details]</span>
+      <span id="parse-errors-chevron" class="font-mono text-xs text-amber-700 dark:text-amber-300">[Show details]</span>
     </button>
     <div id="parse-errors-details" class="hidden border-t border-amber-500/20 px-4 py-3">
-      <ul id="parse-errors-list" class="space-y-1.5 font-mono text-xs text-amber-100/90"></ul>
+      <ul id="parse-errors-list" class="space-y-1.5 font-mono text-xs text-amber-900 dark:text-amber-100/90"></ul>
     </div>
   </section>
 
@@ -217,13 +234,13 @@
 
   <!-- Empty Initial Prompt -->
   <section id="empty-state" class="panel-card p-10 text-center">
-    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300">
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
       <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     </div>
-    <h2 class="mt-4 text-base font-semibold text-slate-100">Ready to Audit</h2>
-    <p class="mx-auto mt-1.5 max-w-lg text-sm text-slate-300">
+    <h2 class="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">Ready to Audit</h2>
+    <p class="mx-auto mt-1.5 max-w-lg text-sm text-slate-600 dark:text-slate-300">
       Choose a project folder from your File Manager, browse directories below, or press <span class="kbd">/</span> to type a local path.
     </p>
     <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -259,7 +276,7 @@
                   cy="60"
                   r="50"
                   fill="none"
-                  stroke="rgba(30, 41, 59, 0.9)"
+                  class="stroke-slate-200 dark:stroke-slate-800"
                   stroke-width="10"
                 ></circle>
                 <circle
@@ -276,63 +293,63 @@
                 ></circle>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="overall-grade-badge" class="font-mono text-2xl font-bold text-emerald-300">A</span>
-                <span class="text-[10px] font-medium uppercase tracking-wider text-slate-400">Grade</span>
+                <span id="overall-grade-badge" class="font-mono text-2xl font-bold tone-good">A</span>
+                <span class="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Grade</span>
               </div>
             </div>
 
             <div class="min-w-0 flex-1">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall OOP Score</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall OOP Score</span>
               <div class="mt-1 flex items-baseline gap-2">
-                <span id="overall-score-value" class="font-mono text-4xl font-bold tracking-tight text-white sm:text-5xl">0.0</span>
-                <span class="text-sm text-slate-400">/ 100</span>
+                <span id="overall-score-value" class="font-mono text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">0.0</span>
+                <span class="text-sm text-slate-500 dark:text-slate-400">/ 100</span>
               </div>
-              <p id="score-verdict-label" class="mt-1 text-xs font-medium text-emerald-300">Exemplary OOP architecture</p>
+              <p id="score-verdict-label" class="mt-1 text-xs font-medium tone-good">Exemplary OOP architecture</p>
             </div>
           </div>
 
           <!-- 4 Stat Mini-Cards -->
-          <div class="mt-6 grid grid-cols-2 gap-3 border-t border-slate-800 pt-4 sm:grid-cols-4">
-            <div class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5">
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <div class="mt-6 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 dark:border-slate-800 sm:grid-cols-4">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/80 dark:bg-slate-950/60">
+              <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
                 </svg>
                 <span>Files</span>
               </div>
-              <p id="stat-files" class="mt-1 font-mono text-lg font-semibold text-slate-100">0</p>
+              <p id="stat-files" class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">0</p>
             </div>
-            <div class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5">
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/80 dark:bg-slate-950/60">
+              <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
                 <span>Modules</span>
               </div>
-              <p id="stat-modules" class="mt-1 font-mono text-lg font-semibold text-slate-100">0</p>
+              <p id="stat-modules" class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">0</p>
             </div>
-            <div class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5">
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/80 dark:bg-slate-950/60">
+              <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm0 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2z" clip-rule="evenodd" />
                 </svg>
                 <span>Classes</span>
               </div>
-              <p id="stat-classes" class="mt-1 font-mono text-lg font-semibold text-slate-100">0</p>
+              <p id="stat-classes" class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">0</p>
             </div>
-            <div class="rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5">
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800/80 dark:bg-slate-950/60">
+              <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                 </svg>
                 <span>Findings</span>
               </div>
-              <p id="stat-findings" class="mt-1 font-mono text-lg font-semibold text-slate-100">0</p>
+              <p id="stat-findings" class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-slate-100">0</p>
             </div>
           </div>
 
-          <div class="mt-4 flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
-            <p id="audited-root-label" class="min-w-0 truncate font-mono text-xs text-slate-300"></p>
+          <div class="mt-4 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/70">
+            <p id="audited-root-label" class="min-w-0 truncate font-mono text-xs text-slate-700 dark:text-slate-300"></p>
             <button id="copy-root-btn" type="button" class="btn-ghost btn-sm shrink-0" aria-label="Copy audited root path">
               Copy
             </button>
@@ -364,13 +381,13 @@
       </div>
 
       <!-- Top Refactoring Wins (Moved above Health Summary) -->
-      <section id="top-wins-section" class="panel-card border-indigo-500/35 bg-indigo-950/15 p-6">
+      <section id="top-wins-section" class="panel-card border-indigo-500/30 bg-indigo-50/60 p-6 dark:border-indigo-500/35 dark:bg-indigo-950/15">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title text-indigo-200">Top Refactoring Wins</h2>
-            <p id="top-wins-headline" class="panel-subtitle text-slate-300"></p>
+            <h2 class="panel-title text-indigo-800 dark:text-indigo-200">Top Refactoring Wins</h2>
+            <p id="top-wins-headline" class="panel-subtitle text-slate-700 dark:text-slate-300"></p>
           </div>
-          <span id="top-wins-gain-badge" class="chip border-indigo-400/40 bg-indigo-500/20 text-indigo-200">
+          <span id="top-wins-gain-badge" class="chip border-indigo-500/35 bg-indigo-500/15 text-indigo-800 dark:border-indigo-400/40 dark:bg-indigo-500/20 dark:text-indigo-200">
             +0.0 pts
           </span>
         </div>
@@ -379,10 +396,10 @@
 
       <!-- Codebase Health Summary ("What's Good" vs. "What's Bad") -->
       <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div class="panel-card border-emerald-500/30 bg-emerald-950/10 p-6">
+        <div class="panel-card border-emerald-500/30 bg-emerald-50/40 p-6 dark:bg-emerald-950/10">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title text-emerald-300">What's Good</h2>
+              <h2 class="panel-title text-emerald-800 dark:text-emerald-300">What's Good</h2>
               <p class="panel-subtitle">Positive OOP patterns verified across the AST</p>
             </div>
             <span id="strengths-count-badge" class="chip-good">0</span>
@@ -390,10 +407,10 @@
           <ul id="strengths-list" class="space-y-3 text-xs"></ul>
         </div>
 
-        <div class="panel-card border-rose-500/30 bg-rose-950/10 p-6">
+        <div class="panel-card border-rose-500/30 bg-rose-50/40 p-6 dark:bg-rose-950/10">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title text-rose-300">What's Bad</h2>
+              <h2 class="panel-title text-rose-800 dark:text-rose-300">What's Bad</h2>
               <p class="panel-subtitle">Key architectural liabilities reducing your score</p>
             </div>
             <span id="weaknesses-count-badge" class="chip-bad">0</span>
@@ -421,33 +438,33 @@
           </div>
         </div>
 
-        <!-- Cytoscape Graph + Inspector Placeholder (upgraded in Phase 5b) -->
+        <!-- Cytoscape Graph + Inspector -->
         <div id="arch-graph-view" class="space-y-4">
-          <div id="arch-graph-toolbar" class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-xs"></div>
+          <div id="arch-graph-toolbar" class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/90 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/80"></div>
           <div class="flex flex-col gap-4 lg:flex-row">
-            <div class="relative flex-1 overflow-hidden rounded-xl border border-slate-800 graph-canvas-bg">
+            <div class="relative flex-1 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 graph-canvas-bg">
               <div id="cy-graph-canvas" class="h-[70vh] min-h-[480px] w-full"></div>
-              <div id="graph-focus-banner" class="hidden absolute left-3 top-3 z-10 flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-slate-900/95 px-3 py-1.5 text-xs text-indigo-200 shadow-lg">
+              <div id="graph-focus-banner" class="hidden absolute left-3 top-3 z-10 flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-white/95 px-3 py-1.5 text-xs text-indigo-800 shadow-lg dark:bg-slate-900/95 dark:text-indigo-200">
                 <span id="graph-focus-label">Focus mode</span>
-                <button id="graph-exit-focus-btn" type="button" class="rounded bg-indigo-600/30 px-2 py-0.5 font-medium text-white hover:bg-indigo-600/50">
+                <button id="graph-exit-focus-btn" type="button" class="rounded bg-indigo-600/20 px-2 py-0.5 font-medium text-indigo-900 hover:bg-indigo-600/30 dark:bg-indigo-600/30 dark:text-white dark:hover:bg-indigo-600/50">
                   Exit (Esc)
                 </button>
               </div>
-              <div id="graph-legend" class="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur">
-                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-dashed border-indigo-400 bg-indigo-950"></span>Abstract</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-slate-500 bg-slate-800"></span>Class</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-rose-400 bg-rose-950"></span>Exception</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full border border-dashed border-slate-500 bg-slate-900"></span>External</span>
-                <span class="text-slate-600" aria-hidden="true">|</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-400"></span>Error</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span>Warning</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-400"></span>Info</span>
-                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-400"></span>Clean</span>
+              <div id="graph-legend" class="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] text-slate-700 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300">
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-dashed border-indigo-500 bg-indigo-100 dark:border-indigo-400 dark:bg-indigo-950"></span>Abstract</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-slate-400 bg-white dark:border-slate-500 dark:bg-slate-800"></span>Class</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-rose-500 bg-rose-100 dark:border-rose-400 dark:bg-rose-950"></span>Exception</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full border border-dashed border-slate-400 bg-slate-100 dark:border-slate-500 dark:bg-slate-900"></span>External</span>
+                <span class="text-slate-400 dark:text-slate-600" aria-hidden="true">|</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400"></span>Error</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500 dark:bg-amber-400"></span>Warning</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-500 dark:bg-sky-400"></span>Info</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>Clean</span>
               </div>
             </div>
 
-            <aside id="class-inspector-panel" class="w-full shrink-0 rounded-xl border border-slate-800 bg-slate-950/90 p-4 lg:w-96" aria-label="Class inspector">
-              <p class="text-xs text-slate-400">Click any class node to inspect members, lineage, and findings.</p>
+            <aside id="class-inspector-panel" class="w-full shrink-0 rounded-xl border border-slate-200 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-950/90 lg:w-96" aria-label="Class inspector">
+              <p class="text-xs text-slate-600 dark:text-slate-400">Click any class node to inspect members, lineage, and findings.</p>
             </aside>
           </div>
         </div>
@@ -459,13 +476,13 @@
             <button id="uml-zoom-reset-btn" type="button" class="btn-ghost btn-sm">Reset Zoom</button>
             <button id="uml-zoom-in-btn" type="button" class="btn-ghost btn-sm" aria-label="Zoom in UML diagram">+</button>
           </div>
-          <div id="mermaid-diagram-view" class="mermaid-container h-[70vh] min-h-[480px] cursor-grab select-none overflow-auto rounded-lg border border-slate-800 bg-slate-950/90 p-4 text-xs text-slate-300">
+          <div id="mermaid-diagram-view" class="mermaid-container h-[70vh] min-h-[480px] cursor-grab select-none overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-950/90 dark:text-slate-300">
             Rendering class diagram...
           </div>
         </div>
 
         <!-- Raw Mermaid Source -->
-        <pre id="mermaid-raw-view" class="hidden max-h-[70vh] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-indigo-200"></pre>
+        <pre id="mermaid-raw-view" class="hidden max-h-[70vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4 font-mono text-xs text-indigo-900 dark:border-slate-800 dark:bg-slate-950 dark:text-indigo-200"></pre>
       </div>
     </section>
 
@@ -479,35 +496,23 @@
           </div>
 
           <div id="findings-toolbar" class="flex flex-wrap items-center gap-2">
-            <select
-              id="filter-rule"
-              aria-label="Filter by rule"
-              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            >
+            <select id="filter-rule" aria-label="Filter by rule" class="input-control px-3 py-1.5 text-xs">
               <option value="all">All Rules</option>
             </select>
-            <select
-              id="filter-severity"
-              aria-label="Filter by severity"
-              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            >
+            <select id="filter-severity" aria-label="Filter by severity" class="input-control px-3 py-1.5 text-xs">
               <option value="all">All Severities</option>
               <option value="error">Error</option>
               <option value="warning">Warning</option>
               <option value="info">Info</option>
             </select>
-            <select
-              id="filter-sort"
-              aria-label="Sort findings"
-              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-            >
+            <select id="filter-sort" aria-label="Sort findings" class="input-control px-3 py-1.5 text-xs">
               <option value="impact">Sort: Impact (High → Low)</option>
               <option value="severity">Sort: Severity</option>
               <option value="file">Sort: File</option>
               <option value="rule">Sort: Rule</option>
             </select>
-            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-600">
-              <input id="filter-group-file" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500" />
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600">
+              <input id="filter-group-file" type="checkbox" class="rounded border-slate-400 bg-white text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-900 dark:text-indigo-500" />
               <span>Group by file</span>
             </label>
             <input
@@ -515,18 +520,18 @@
               type="search"
               placeholder="Search file or message..."
               aria-label="Search findings"
-              class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              class="input-control px-3 py-1.5 text-xs"
             />
           </div>
         </div>
 
-        <div id="findings-zero-state" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/15 p-8 text-center">
-          <p class="text-sm font-semibold text-emerald-300">Clean Architecture — Zero Findings</p>
-          <p id="findings-zero-detail" class="mt-1 text-xs text-slate-300"></p>
+        <div id="findings-zero-state" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-50/70 p-8 text-center dark:bg-emerald-950/15">
+          <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">Clean Architecture — Zero Findings</p>
+          <p id="findings-zero-detail" class="mt-1 text-xs text-slate-700 dark:text-slate-300"></p>
         </div>
 
         <div id="findings-list-container" class="space-y-3"></div>
-        <p id="findings-count-label" class="mt-4 text-xs text-slate-400"></p>
+        <p id="findings-count-label" class="mt-4 text-xs text-slate-600 dark:text-slate-400"></p>
       </div>
     </section>
   </div>
@@ -535,16 +540,16 @@
 <!-- In-App Folder Browser Modal (Fallback & Direct Browser) -->
 <div
   id="folder-browser-modal"
-  class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+  class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-slate-950/80"
   role="dialog"
   aria-modal="true"
   aria-labelledby="folder-modal-title"
 >
-  <div id="folder-modal-card" class="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-    <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+  <div id="folder-modal-card" class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
       <div>
-        <h2 id="folder-modal-title" class="text-sm font-semibold text-white">Select Project Folder</h2>
-        <p class="text-xs text-slate-400">Navigate to a Python codebase directory and click Select This Folder</p>
+        <h2 id="folder-modal-title" class="text-sm font-semibold text-slate-900 dark:text-white">Select Project Folder</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400">Navigate to a Python codebase directory and click Select This Folder</p>
       </div>
       <button id="folder-modal-close-btn" type="button" class="btn-ghost btn-sm" aria-label="Close folder browser">&times;</button>
     </div>
@@ -553,18 +558,18 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="folder-modal-up-btn" type="button" class="btn-ghost btn-sm">Up</button>
         <button id="folder-modal-home-btn" type="button" class="btn-ghost btn-sm">Home</button>
-        <div class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5">
-          <span id="folder-modal-current-path" class="min-w-0 truncate font-mono text-xs text-slate-200"></span>
+        <div class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-800 dark:bg-slate-950">
+          <span id="folder-modal-current-path" class="min-w-0 truncate font-mono text-xs text-slate-800 dark:text-slate-200"></span>
           <span id="folder-modal-py-badge" class="chip-neutral shrink-0">0 .py</span>
         </div>
       </div>
 
-      <p id="folder-modal-error" class="hidden rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200" role="alert"></p>
+      <p id="folder-modal-error" class="hidden rounded-lg border border-rose-500/40 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:bg-rose-950/40 dark:text-rose-200" role="alert"></p>
 
-      <div id="folder-modal-list" class="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/80 p-2"></div>
+      <div id="folder-modal-list" class="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950/80"></div>
     </div>
 
-    <div class="flex items-center justify-end gap-2 border-t border-slate-800 px-5 py-3.5">
+    <div class="flex items-center justify-end gap-2 border-t border-slate-200 px-5 py-3.5 dark:border-slate-800">
       <button id="folder-modal-cancel-btn" type="button" class="btn-ghost btn-sm">Cancel</button>
       <button id="folder-modal-select-btn" type="button" class="btn-primary btn-sm">Select This Folder</button>
     </div>
