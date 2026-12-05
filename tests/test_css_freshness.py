@@ -20,12 +20,16 @@ def test_output_css_contains_sentinel_classes() -> None:
 
     sentinel_classes = [
         ("panel-card", ".panel-card"),
+        ("insight-item-good", ".insight-item-good"),
+        ("chip-good", ".chip-good"),
+        ("tab-btn", ".tab-btn"),
+        ("skeleton", ".skeleton"),
         ("space-y-3", ".space-y-3"),
         ("p-3", ".p-3"),
         ("shrink-0", ".shrink-0"),
         ("lg:grid-cols-2", r".lg\:grid-cols-2"),
-        ("border-emerald-500/20", r".border-emerald-500\/20"),
-        ("bg-slate-950/70", r".bg-slate-950\/70"),
+        ("border-emerald-500/30", r".border-emerald-500\/30"),
+        ("bg-slate-950/75", r".bg-slate-950\/75"),
     ]
 
     for raw_cls, compiled_selector in sentinel_classes:
