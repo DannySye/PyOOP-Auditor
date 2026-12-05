@@ -576,6 +576,11 @@
 
   function jumpToFindingIndex(idx) {
     if (Number.isNaN(idx) || idx < 0) return;
+    const allFindings = (state.report && state.report.score && state.report.score.findings) || [];
+    const targetFinding = allFindings[idx];
+    if (targetFinding && targetFinding.file_path) {
+      state.collapsedFiles.delete(targetFinding.file_path);
+    }
     els.filterRule.value = "all";
     els.filterSeverity.value = "all";
     els.filterSearch.value = "";
@@ -818,7 +823,8 @@
               type="button"
               data-copy-loc="${escapeHtml(item.file_path)}:${item.line_number}"
               title="Copy ${escapeHtml(item.file_path)}:${item.line_number}"
-              class="copy-loc-btn inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-slate-600 hover:text-white"
+              aria-label="Copy location ${escapeHtml(locationText)}"
+              class="copy-loc-btn inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-slate-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               ${escapeHtml(locationText)}
             </button>
@@ -927,7 +933,7 @@
                 type="button"
                 data-toggle-file="${escapeHtml(filePath)}"
                 aria-expanded="${String(!isCollapsed)}"
-                class="toggle-file-group-btn flex w-full items-center justify-between px-4 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-800/50"
+                class="toggle-file-group-btn flex w-full items-center justify-between rounded-t-xl px-4 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-800/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
                 <span class="font-mono">${escapeHtml(shortFile)}</span>
                 <span class="chip-neutral">${entries.length}</span>
@@ -1214,6 +1220,39 @@
     state.umlZoom = 1;
     applyUmlZoom();
   });
+
+  // Mouse drag-to-pan for zoomed Mermaid UML diagram
+  (() => {
+    let isPanning = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    els.mermaidView.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      isPanning = true;
+      startX = event.clientX;
+      startY = event.clientY;
+      origLeft = els.mermaidView.scrollLeft;
+      origTop = els.mermaidView.scrollTop;
+      els.mermaidView.classList.add("cursor-grabbing");
+      els.mermaidView.classList.remove("cursor-grab");
+    });
+
+    window.addEventListener("mousemove", (event) => {
+      if (!isPanning) return;
+      els.mermaidView.scrollLeft = origLeft - (event.clientX - startX);
+      els.mermaidView.scrollTop = origTop - (event.clientY - startY);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isPanning) return;
+      isPanning = false;
+      els.mermaidView.classList.remove("cursor-grabbing");
+      els.mermaidView.classList.add("cursor-grab");
+    });
+  })();
 
   els.copyMermaidBtn.addEventListener("click", () => {
     if (state.report) {

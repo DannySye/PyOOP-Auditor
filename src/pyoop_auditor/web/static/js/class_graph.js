@@ -481,7 +481,7 @@
           <li class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               ${severityChip(f.severity)}
-              <button type="button" data-inspector-finding="${i}" class="inspector-finding-btn text-[11px] font-medium text-indigo-300 hover:text-indigo-200">Show in Findings &rarr;</button>
+              <button type="button" data-inspector-finding="${i}" class="inspector-finding-btn rounded text-[11px] font-medium text-indigo-300 hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">Show in Findings &rarr;</button>
             </div>
             <p class="mt-1.5 text-slate-200">${escapeHtml(f.message)}</p>
           </li>`
@@ -542,7 +542,7 @@
               <span class="text-[11px] uppercase tracking-wider text-slate-400">Class Findings (${classFindings.length})</span>
               ${
                 classFindings.length > 0
-                  ? '<button id="inspector-file-findings-btn" type="button" class="text-[11px] text-indigo-300 hover:underline">Filter file</button>'
+                  ? '<button id="inspector-file-findings-btn" type="button" class="rounded text-[11px] text-indigo-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">Filter file</button>'
                   : ""
               }
             </div>
