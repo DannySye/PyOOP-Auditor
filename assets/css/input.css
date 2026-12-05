@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200;
+  }
+}
+
+@layer components {
+  .panel-card {
+    @apply rounded-xl border border-slate-800 bg-slate-900/80 shadow-sm;
+  }
+
+  .score-ring {
+    @apply inline-flex items-center justify-center rounded-full border-2 font-mono font-bold tracking-tight;
+  }
+
+  .mermaid-container svg {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}

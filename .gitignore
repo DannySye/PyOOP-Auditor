@@ -122,11 +122,18 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv/
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Node / frontend tooling
+node_modules/
+
+# Keep compiled Tailwind CSS tracked in Git for zero-CDN execution
+!src/pyoop_auditor/web/static/css/output.css
 
 # Spyder project settings
 .spyderproject
