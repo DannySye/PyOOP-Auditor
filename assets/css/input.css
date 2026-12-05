@@ -10,7 +10,21 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200;
+    @apply bg-surface-2 text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -19,13 +33,152 @@
     @apply rounded-xl border border-slate-800 bg-slate-900/80 shadow-sm;
   }
 
+  .panel-header {
+    @apply mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .panel-title {
+    @apply text-sm font-semibold text-slate-100;
+  }
+
+  .panel-subtitle {
+    @apply text-xs text-slate-400;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-indigo-600 text-white hover:bg-indigo-500;
+  }
+
+  .btn-ghost {
+    @apply btn border border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-500/60 hover:bg-slate-800;
+  }
+
+  .btn-sm {
+    @apply px-2.5 py-1.5 text-xs;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium;
+  }
+
+  .chip-good {
+    @apply chip border-emerald-500/35 bg-emerald-500/15 text-emerald-300;
+  }
+
+  .chip-warn {
+    @apply chip border-amber-500/35 bg-amber-500/15 text-amber-300;
+  }
+
+  .chip-bad {
+    @apply chip border-rose-500/35 bg-rose-500/15 text-rose-300;
+  }
+
+  .chip-info {
+    @apply chip border-sky-500/35 bg-sky-500/15 text-sky-300;
+  }
+
+  .chip-neutral {
+    @apply chip border-slate-700 bg-slate-800/90 text-slate-300;
+  }
+
+  .seg {
+    @apply inline-flex items-center rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs;
+  }
+
+  .seg-item {
+    @apply rounded-md px-2.5 py-1 font-medium text-slate-400 transition hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400;
+  }
+
+  .seg-item[aria-pressed="true"] {
+    @apply bg-indigo-600 text-white shadow-sm;
+  }
+
+  .tab-btn {
+    @apply inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-slate-400 transition hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400;
+  }
+
+  .tab-btn[aria-selected="true"] {
+    @apply border-indigo-500 text-white;
+  }
+
+  .insight-item {
+    @apply rounded-lg border bg-slate-950/75 p-3.5;
+  }
+
+  .insight-item-good {
+    @apply insight-item border-emerald-500/25;
+  }
+
+  .insight-item-bad {
+    @apply insight-item border-rose-500/25;
+  }
+
+  .tone-good {
+    @apply text-emerald-300;
+  }
+
+  .tone-warn {
+    @apply text-amber-300;
+  }
+
+  .tone-bad {
+    @apply text-rose-300;
+  }
+
+  .bar-good {
+    @apply bg-emerald-400;
+  }
+
+  .bar-warn {
+    @apply bg-amber-400;
+  }
+
+  .bar-bad {
+    @apply bg-rose-400;
+  }
+
   .score-ring {
     @apply inline-flex items-center justify-center rounded-full border-2 font-mono font-bold tracking-tight;
   }
 
+  .kbd {
+    @apply inline-flex items-center rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-300;
+  }
+
+  .skeleton {
+    @apply rounded-lg bg-slate-800/70;
+    background-image: linear-gradient(
+      90deg,
+      rgba(30, 41, 59, 0.4) 0%,
+      rgba(71, 85, 105, 0.35) 50%,
+      rgba(30, 41, 59, 0.4) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .graph-canvas-bg {
+    background-color: #020617;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
   .mermaid-container svg {
-    max-width: 100%;
+    max-width: none;
     height: auto;
     margin: 0 auto;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }

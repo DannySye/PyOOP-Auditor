@@ -6,9 +6,18 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        surface: "#0f172a",
+        "surface-2": "#020617",
+        line: "#1e293b",
+        accent: "#6366f1",
+        good: "#34d399",
+        warn: "#fbbf24",
+        bad: "#fb7185",
+        info: "#38bdf8"
+      },
       fontFamily: {
         sans: [
-          "Inter",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
@@ -18,7 +27,6 @@ module.exports = {
           "sans-serif"
         ],
         mono: [
-          "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
