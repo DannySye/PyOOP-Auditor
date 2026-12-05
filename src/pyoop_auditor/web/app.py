@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from pyoop_auditor.engine import AuditEngine
 from pyoop_auditor.exceptions import IngestionError, RuleEvaluationError
 from pyoop_auditor.web.directory_picker import DirectoryPickerService
+from pyoop_auditor.web.source_viewer import SourceContextReader
 
 _WEB_DIR = Path(__file__).resolve().parent
 _STATIC_DIR = _WEB_DIR / "static"
@@ -44,12 +45,14 @@ class PickDirectoryRequest(BaseModel):
 def create_app(
     engine: AuditEngine | None = None,
     directory_picker: DirectoryPickerService | None = None,
+    source_reader: SourceContextReader | None = None,
 ) -> FastAPI:
     """Create and configure the PyOOP-Auditor FastAPI application.
 
     Args:
         engine: Optional pre-configured ``AuditEngine`` instance.
         directory_picker: Optional ``DirectoryPickerService`` instance.
+        source_reader: Optional ``SourceContextReader`` instance.
 
     Returns:
         Configured ``FastAPI`` application instance.
@@ -60,6 +63,7 @@ def create_app(
         if directory_picker is not None
         else DirectoryPickerService(default_root=_SELF_PACKAGE_DIR.parent)
     )
+    reader = source_reader if source_reader is not None else SourceContextReader()
     application = FastAPI(
         title="PyOOP-Auditor",
         description="Static AST-based Object-Oriented Programming audit and architecture visualizer.",
@@ -154,6 +158,40 @@ def create_app(
         """
         try:
             return picker.list_directories(path)
+        except IngestionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @application.get("/api/source-context")
+    async def get_source_context_endpoint(
+        file_path: str,
+        line: int = 1,
+        context: int = 5,
+        root_path: str | None = None,
+        full_file: bool = False,
+    ) -> dict[str, Any]:
+        """Return exact source code lines around a diagnostic finding location.
+
+        Args:
+            file_path: Filesystem path to the ``.py`` file.
+            line: One-based target line number.
+            context: Number of surrounding context lines.
+            root_path: Optional audited project root for containment validation.
+            full_file: When True, return lines from line 1 up to ``max_lines``.
+
+        Returns:
+            Dictionary containing exact file path, target line code, and line items.
+
+        Raises:
+            HTTPException: 400 if the path is invalid, non-Python, or outside ``root_path``.
+        """
+        try:
+            return reader.read_context(
+                file_path=file_path,
+                line_number=line,
+                context=context,
+                root_path=root_path,
+                full_file=full_file,
+            )
         except IngestionError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 

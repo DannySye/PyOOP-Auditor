@@ -21,6 +21,9 @@
     umlZoom: 1,
     mermaidTheme: null,
     expandedFindings: new Set(),
+    expandedSources: new Set(),
+    fullFileSources: new Set(),
+    sourceCache: new Map(),
     collapsedFiles: new Set(),
     graphMountedForReport: false,
     modalAutoRun: true,
@@ -139,6 +142,7 @@
     filterSeverity: document.getElementById("filter-severity"),
     filterSort: document.getElementById("filter-sort"),
     filterGroupFile: document.getElementById("filter-group-file"),
+    filterShowSource: document.getElementById("filter-show-source"),
     filterSearch: document.getElementById("filter-search"),
     findingsListContainer: document.getElementById("findings-list-container"),
     findingsCountLabel: document.getElementById("findings-count-label"),
@@ -336,6 +340,7 @@
     if (els.filterSearch.value.trim()) params.set("q", els.filterSearch.value.trim());
     if (els.filterSort && els.filterSort.value !== "impact") params.set("sort", els.filterSort.value);
     if (els.filterGroupFile && els.filterGroupFile.checked) params.set("group", "file");
+    if (els.filterShowSource && els.filterShowSource.checked) params.set("source", "1");
     const qs = params.toString();
     return qs ? `#findings?${qs}` : "#findings";
   }
@@ -380,6 +385,9 @@
       }
       if (els.filterGroupFile) {
         els.filterGroupFile.checked = params.get("group") === "file";
+      }
+      if (els.filterShowSource) {
+        els.filterShowSource.checked = params.get("source") === "1";
       }
     }
 
@@ -931,16 +939,173 @@
     });
   }
 
+  function sourceCacheKey(finding, fullFile) {
+    return `${finding.file_path}|${finding.line_number}|${fullFile ? "full" : "ctx"}`;
+  }
+
+  async function fetchSourceContext(finding, { fullFile = false } = {}) {
+    const key = sourceCacheKey(finding, fullFile);
+    if (state.sourceCache.has(key)) {
+      return state.sourceCache.get(key);
+    }
+    const params = new URLSearchParams({
+      file_path: finding.file_path,
+      line: String(finding.line_number || 1),
+      context: "5",
+      full_file: String(fullFile),
+    });
+    if (state.report && state.report.project && state.report.project.root_path) {
+      params.set("root_path", state.report.project.root_path);
+    }
+    const response = await fetch(`/api/source-context?${params.toString()}`);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || `Unable to load source (HTTP ${response.status})`);
+    }
+    state.sourceCache.set(key, data);
+    return data;
+  }
+
+  function targetLineClasses(severity) {
+    if (severity === "error") {
+      return {
+        row: "border-l-2 border-rose-500 bg-rose-500/15 dark:bg-rose-500/20",
+        pill: "chip-bad",
+        arrow: "text-rose-600 dark:text-rose-300",
+      };
+    }
+    if (severity === "warning") {
+      return {
+        row: "border-l-2 border-amber-500 bg-amber-500/15 dark:bg-amber-500/20",
+        pill: "chip-warn",
+        arrow: "text-amber-600 dark:text-amber-300",
+      };
+    }
+    return {
+      row: "border-l-2 border-sky-500 bg-sky-500/15 dark:bg-sky-500/20",
+      pill: "chip-info",
+      arrow: "text-sky-600 dark:text-sky-300",
+    };
+  }
+
+  function renderSourceCodePanel(item, idx, sourceData) {
+    const isFull = state.fullFileSources.has(idx);
+    const hl = targetLineClasses(item.severity);
+    const linesHtml = (sourceData.lines || [])
+      .map((line) => {
+        const rowCls = line.is_target
+          ? hl.row
+          : "border-l-2 border-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/40";
+        const marker = line.is_target
+          ? `<span class="font-bold ${hl.arrow}" aria-label="Target line">&rarr;</span>`
+          : '<span class="opacity-0" aria-hidden="true">&rarr;</span>';
+        const badge = line.is_target
+          ? `<span class="${hl.pill} ml-3 shrink-0 py-0 text-[10px]">&larr; change here</span>`
+          : "";
+        return `
+          <div class="flex items-start px-3 py-0.5 font-mono text-xs leading-relaxed ${rowCls}" ${line.is_target ? 'data-target-line="true"' : ""}>
+            <span class="mr-2 w-4 shrink-0 select-none text-center">${marker}</span>
+            <span class="mr-4 w-10 shrink-0 select-none text-right text-slate-400 dark:text-slate-500">${line.line_number}</span>
+            <code class="flex-1 whitespace-pre text-slate-900 dark:text-slate-100">${highlightPython(line.content)}</code>
+            ${badge}
+          </div>
+        `;
+      })
+      .join("");
+
+    const truncNote = sourceData.truncated
+      ? `<p class="border-t border-slate-200 px-3 py-1.5 text-[11px] text-amber-700 dark:border-slate-800 dark:text-amber-300">Showing first ${sourceData.end_line} of ${sourceData.total_lines} lines.</p>`
+      : "";
+
+    return `
+      <div class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-100/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/80">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Exact File</span>
+            <code class="min-w-0 break-all font-mono text-xs font-medium text-slate-900 dark:text-slate-100">${escapeHtml(sourceData.file_path)}</code>
+            <span class="${hl.pill}">Line ${sourceData.target_line} of ${sourceData.total_lines}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-copy-exact-path="${idx}" class="copy-exact-path-btn btn-ghost btn-sm py-0.5 text-[11px]">Copy Path:Line</button>
+            <button type="button" data-copy-exact-line="${idx}" class="copy-exact-line-btn btn-ghost btn-sm py-0.5 text-[11px]">Copy Exact Line</button>
+            <button type="button" data-toggle-fullfile="${idx}" class="toggle-fullfile-btn btn-ghost btn-sm py-0.5 text-[11px]">${isFull ? "Compact (±5)" : "Full File"}</button>
+          </div>
+        </div>
+        <div class="max-h-96 overflow-auto py-1.5">${linesHtml || '<p class="px-3 py-2 text-xs text-slate-500">File is empty.</p>'}</div>
+        ${truncNote}
+      </div>
+    `;
+  }
+
+  function bindSourcePanelButtons(container, item, idx, sourceData) {
+    const copyPathBtn = container.querySelector(".copy-exact-path-btn");
+    if (copyPathBtn) {
+      copyPathBtn.addEventListener("click", () => {
+        copyTextWithFeedback(copyPathBtn, `${sourceData.file_path}:${sourceData.target_line}`);
+      });
+    }
+    const copyLineBtn = container.querySelector(".copy-exact-line-btn");
+    if (copyLineBtn) {
+      copyLineBtn.addEventListener("click", () => {
+        copyTextWithFeedback(copyLineBtn, sourceData.exact_line_code || "");
+      });
+    }
+    const fullFileBtn = container.querySelector(".toggle-fullfile-btn");
+    if (fullFileBtn) {
+      fullFileBtn.addEventListener("click", () => {
+        if (state.fullFileSources.has(idx)) {
+          state.fullFileSources.delete(idx);
+        } else {
+          state.fullFileSources.add(idx);
+        }
+        hydrateSourceContainer(container, item, idx);
+      });
+    }
+  }
+
+  async function hydrateSourceContainer(container, item, idx) {
+    const isFull = state.fullFileSources.has(idx);
+    try {
+      const data = await fetchSourceContext(item, { fullFile: isFull });
+      if (!document.body.contains(container)) return;
+      container.innerHTML = renderSourceCodePanel(item, idx, data);
+      bindSourcePanelButtons(container, item, idx, data);
+      if (isFull) {
+        const targetEl = container.querySelector('[data-target-line="true"]');
+        if (targetEl) targetEl.scrollIntoView({ block: "nearest" });
+      }
+    } catch (err) {
+      if (!document.body.contains(container)) return;
+      container.innerHTML = `<p class="rounded-lg border border-rose-500/30 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:bg-rose-950/30 dark:text-rose-200">${escapeHtml(err.message || "Unable to load source file.")}</p>`;
+    }
+  }
+
   function renderFindingCard(item, idx) {
     const shortFile = item.file_path.split("/").slice(-2).join("/");
     const locationText = `${shortFile}:${item.line_number}`;
     const hasSnippets = Boolean(item.before_snippet || item.after_snippet);
     const isExpanded = state.expandedFindings.has(idx);
+    const globalShowSource = Boolean(els.filterShowSource && els.filterShowSource.checked);
+    const isSourceOpen = globalShowSource || state.expandedSources.has(idx);
+    const isFull = state.fullFileSources.has(idx);
     const impactVal = Number(item.estimated_impact || 0);
     const impactBadge =
       impactVal > 0
         ? `<span class="chip-good">+${impactVal.toFixed(1)} pts</span>`
         : '<span class="chip-neutral">0.0 pts</span>';
+
+    const sourcePanelId = `finding-source-${idx}`;
+    const sourceBtn = `
+      <button
+        type="button"
+        data-toggle-source="${idx}"
+        aria-expanded="${String(isSourceOpen)}"
+        aria-controls="${sourcePanelId}"
+        class="toggle-source-btn btn-ghost btn-sm"
+      >
+        ${isSourceOpen ? "Hide Source" : "View Source"}
+      </button>
+    `;
 
     const drawerId = `finding-drawer-${idx}`;
     const toggleBtn = `
@@ -954,6 +1119,19 @@
         ${isExpanded ? "Hide Fix" : hasSnippets ? "View Fix" : "Details"}
       </button>
     `;
+
+    const cachedSource = isSourceOpen ? state.sourceCache.get(sourceCacheKey(item, isFull)) : null;
+    const sourceHtml = isSourceOpen
+      ? `
+        <div id="${sourcePanelId}" data-source-idx="${idx}" class="finding-source-container mt-3">
+          ${
+            cachedSource
+              ? renderSourceCodePanel(item, idx, cachedSource)
+              : '<div class="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"><div class="skeleton h-20 w-full"></div></div>'
+          }
+        </div>
+      `
+      : "";
 
     const drawerHtml = isExpanded
       ? `
@@ -1003,12 +1181,14 @@
               ${escapeHtml(locationText)}
             </button>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             ${impactBadge}
+            ${sourceBtn}
             ${toggleBtn}
           </div>
         </div>
         <p class="mt-2.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200">${escapeHtml(item.message)}</p>
+        ${sourceHtml}
         ${drawerHtml}
       </article>
     `;
@@ -1149,6 +1329,38 @@
       });
     });
 
+    els.findingsListContainer.querySelectorAll(".toggle-source-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-toggle-source"));
+        if (els.filterShowSource && els.filterShowSource.checked) {
+          els.filterShowSource.checked = false;
+          state.expandedSources.clear();
+          syncUrlHash();
+          renderFindingsList();
+          return;
+        }
+        if (state.expandedSources.has(idx)) {
+          state.expandedSources.delete(idx);
+        } else {
+          state.expandedSources.add(idx);
+        }
+        renderFindingsList();
+      });
+    });
+
+    els.findingsListContainer.querySelectorAll(".finding-source-container").forEach((container) => {
+      const idx = Number(container.getAttribute("data-source-idx"));
+      const item = findings[idx];
+      if (!item) return;
+      const isFull = state.fullFileSources.has(idx);
+      const cached = state.sourceCache.get(sourceCacheKey(item, isFull));
+      if (cached) {
+        bindSourcePanelButtons(container, item, idx, cached);
+      } else {
+        hydrateSourceContainer(container, item, idx);
+      }
+    });
+
     els.findingsListContainer.querySelectorAll(".copy-after-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-copy-after"));
@@ -1226,6 +1438,9 @@
   async function renderReport(report) {
     state.report = report;
     state.expandedFindings.clear();
+    state.expandedSources.clear();
+    state.fullFileSources.clear();
+    state.sourceCache.clear();
     state.collapsedFiles.clear();
     state.graphMountedForReport = false;
     if (window.ClassGraph && typeof window.ClassGraph.destroy === "function") {
@@ -1691,7 +1906,7 @@
   });
 
   // Findings filters
-  [els.filterRule, els.filterSeverity, els.filterSort, els.filterGroupFile].forEach((control) => {
+  [els.filterRule, els.filterSeverity, els.filterSort, els.filterGroupFile, els.filterShowSource].forEach((control) => {
     if (!control) return;
     control.addEventListener("change", () => {
       renderFindingsList();

@@ -37,6 +37,7 @@ def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
     assert "pyoop_auditor_theme" in response.text
     assert "arch-fullscreen-btn" in response.text
     assert "toggle-inspector-btn" in response.text
+    assert "filter-show-source" in response.text
 
 
 def test_static_compiled_css_is_served_and_non_empty() -> None:
@@ -183,3 +184,63 @@ def test_post_api_pick_directory_uses_directory_picker_service(tmp_path: Path) -
     res_fallback = fallback_client.post("/api/pick-directory")
     assert res_fallback.status_code == 200
     assert res_fallback.json()["fallback_required"] is True
+
+
+def test_get_api_source_context_returns_exact_line_and_enforces_root(tmp_path: Path) -> None:
+    """GET /api/source-context must return exact file/line context and enforce boundaries."""
+    client = TestClient(create_app())
+    anti_root = FIXTURES_DIR / "anti_pattern"
+    target_file = anti_root / "god_module.py"
+
+    resp = client.get(
+        "/api/source-context",
+        params={
+            "file_path": str(target_file),
+            "line": 46,
+            "context": 3,
+            "root_path": str(anti_root),
+        },
+    )
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["file_path"] == str(target_file.resolve())
+    assert payload["relative_path"] == "god_module.py"
+    assert payload["target_line"] == 46
+    assert "self.db_connection = None" in payload["exact_line_code"]
+    target_entries = [entry for entry in payload["lines"] if entry["is_target"]]
+    assert len(target_entries) == 1
+    assert target_entries[0]["line_number"] == 46
+
+    full_resp = client.get(
+        "/api/source-context",
+        params={
+            "file_path": str(target_file),
+            "line": 46,
+            "root_path": str(anti_root),
+            "full_file": "true",
+        },
+    )
+    assert full_resp.status_code == 200
+    assert full_resp.json()["start_line"] == 1
+    assert full_resp.json()["end_line"] == full_resp.json()["total_lines"]
+
+    outside_resp = client.get(
+        "/api/source-context",
+        params={
+            "file_path": str(FIXTURES_DIR / "clean_oop" / "shapes.py"),
+            "line": 1,
+            "root_path": str(anti_root),
+        },
+    )
+    assert outside_resp.status_code == 400
+
+    non_py = tmp_path / "notes.txt"
+    non_py.write_text("hello", encoding="utf-8")
+    non_py_resp = client.get("/api/source-context", params={"file_path": str(non_py), "line": 1})
+    assert non_py_resp.status_code == 400
+
+    missing_resp = client.get(
+        "/api/source-context",
+        params={"file_path": str(tmp_path / "missing.py"), "line": 1},
+    )
+    assert missing_resp.status_code == 400
