@@ -71,7 +71,7 @@ Merging the modular design and algorithmic principles of **CSC8101** with practi
 1. **Local Directory Ingestion (`LocalDirectoryIngestor`)**: Recursively discovers `.py` files while pruning `.git`, `__pycache__`, `venv`, `.venv`, `env`, `node_modules`, `build`, and `dist`.
 2. **Static AST Parsing (`ASTCodebaseVisitor` & `parse_project`)**: Traverses module ASTs to extract classes, bases, decorators, parameter signatures, attribute visibilities, docstrings, and `try/except` blocks. Broken syntax or encoding issues are caught per file as non-fatal `ModuleParseError` warnings so auditing continues uninterrupted.
 3. **Weighted Scoring, Health Insights & Refactoring Wins (`AuditEngine`)**: Aggregates rule results into a validated `0–100` `AuditScore` (with letter grade `A`–`F`), synthesizes executive **"What's Good"** (`strengths`) vs. **"What's Bad"** (`weaknesses`) insights, ranks the **Top 5 Refactoring Wins** (`top_wins` and capped `potential_score_gain`), and attaches 100% static, offline **AST-generated Before / After refactoring snippets** to every finding.
-4. **Interactive Architecture Dashboard (`FastAPI` + `Chart.js` + `Mermaid.js`)**: Renders OOP pillar radar/bar charts, a 2-column **Codebase Health Summary**, a **Top Refactoring Wins** banner with **Jump to Fix** navigation, sanitized Mermaid `classDiagram` visualizations, collapsible parse-warning banners, and a filterable diagnostics table with expandable side-by-side **Before / After** code drawers and one-click snippet copying.
+4. **Interactive Architecture Dashboard (`FastAPI` + `Cytoscape.js` + `Chart.js` + `Mermaid.js`, 100% Offline)**: Tabbed workspace (**Overview**, **Architecture**, **Findings**) backed by locally vendored JavaScript libraries (zero external CDN requests). Includes an animated SVG score gauge, tone-coded pillar cards & bar/radar views, **Top Refactoring Wins** with **Jump to Fix**, 2-column **Codebase Health Summary**, an interactive `Cytoscape.js + dagre` class hierarchy explorer (package grouping, UML edges, search/filters, lineage focus mode, and a **Class Inspector** side panel) alongside a pan/zoom Mermaid UML fallback, sortable/groupable diagnostics with syntax-highlighted **Before / After** drawers, and one-click report exports (**JSON**, **Markdown**, **PNG**, **Mermaid**).
 
 ### Static-Only Security Boundary
 
@@ -84,10 +84,12 @@ To ensure deterministic execution and eliminate the security risks of running un
 ```text
 PyOOP-Auditor/
 ├── .gitignore                      # Ignores .venv/, node_modules/, caches; keeps output.css tracked
-├── Makefile                        # install, build-css, watch-css, test, self-audit, run targets
+├── Makefile                        # install, vendor, build-css, check-css, test, self-audit, run targets
 ├── README.md
 ├── pyproject.toml                  # Python 3.11+ package & CLI entry point definition
-├── package.json                    # Local Tailwind CSS v3.4 CLI build scripts
+├── package.json                    # Local Tailwind CSS v3.4 & offline JS vendoring scripts
+├── scripts/
+│   └── vendor.mjs                  # Copies Chart.js, Mermaid, Cytoscape, and Dagre bundles locally
 ├── tailwind.config.js
 ├── assets/
 │   └── css/
@@ -126,7 +128,10 @@ PyOOP-Auditor/
 │           ├── app.py              # FastAPI server & REST endpoints
 │           ├── static/
 │           │   ├── css/output.css  # Precompiled local Tailwind CSS bundle (tracked in Git)
-│           │   └── js/dashboard.js # Chart.js, Mermaid.js, health summary, top wins & Before/After snippets
+│           │   ├── js/
+│           │   │   ├── class_graph.js  # Interactive Cytoscape.js + dagre class explorer & inspector
+│           │   │   └── dashboard.js    # Tabs, score gauge, pillar charts, wins & Findings v2
+│           │   └── vendor/         # Locally vendored Chart.js, Mermaid, Cytoscape & Dagre (zero-CDN)
 │           └── templates/
 │               ├── base.html
 │               └── dashboard.html
@@ -135,6 +140,7 @@ PyOOP-Auditor/
     │   ├── clean_oop/              # Exemplary ABC hierarchy & encapsulated state
     │   ├── anti_pattern/           # God class, deep inheritance, bare excepts, missing docstrings
     │   └── broken_syntax/          # Valid module + intentionally malformed Python file
+    ├── test_css_freshness.py       # Guard ensuring compiled output.css matches UI classes
     ├── test_models.py
     ├── test_ingestion_parser.py
     ├── test_rules_engine.py
@@ -176,12 +182,13 @@ python3 -m venv .venv
 - `POST /api/audit`: Accepts `{"project_path": "<local_path>"}` and returns the complete JSON audit report (scores, `strengths`, `weaknesses`, `top_wins`, `potential_score_gain`, findings with `estimated_impact` and `before_snippet`/`after_snippet`, parse warnings, Mermaid diagram, and JSON graph).
 - `GET /api/self-audit`: Runs PyOOP-Auditor against its own `src/pyoop_auditor` package.
 
-### Frontend CSS Development (Optional)
+### Frontend CSS & Asset Vendoring (Optional)
 
-If you modify templates or dashboard JavaScript and want to rebuild the local Tailwind CSS bundle:
+If you modify templates or dashboard JavaScript and want to refresh vendored browser libraries or rebuild the local Tailwind CSS bundle:
 
 ```bash
 npm install
+npm run vendor       # Copy Chart.js, Mermaid, Cytoscape & Dagre into web/static/vendor/
 npm run build:css    # Minified build -> src/pyoop_auditor/web/static/css/output.css
 npm run watch:css    # Watch mode during UI development
 ```
@@ -190,7 +197,9 @@ npm run watch:css    # Watch mode during UI development
 
 ```bash
 make install      # Create .venv, install Python package + dev deps, install npm deps
+make vendor       # Refresh locally vendored JS bundles under static/vendor/
 make build-css    # Compile minified Tailwind CSS bundle
+make check-css    # Rebuild CSS and verify output.css has no uncommitted drift
 make test         # Run pytest -v
 make self-audit   # Run CLI audit on src/pyoop_auditor
 make run          # Start Uvicorn server with auto-reload
