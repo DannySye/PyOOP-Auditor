@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from pyoop_auditor.engine import AuditEngine
 from pyoop_auditor.exceptions import IngestionError, RuleEvaluationError
+from pyoop_auditor.web.directory_picker import DirectoryPickerService
 
 _WEB_DIR = Path(__file__).resolve().parent
 _STATIC_DIR = _WEB_DIR / "static"
@@ -30,16 +32,34 @@ class AuditRequest(BaseModel):
     )
 
 
-def create_app(engine: AuditEngine | None = None) -> FastAPI:
+class PickDirectoryRequest(BaseModel):
+    """Optional starting directory payload for the native folder picker."""
+
+    initial_dir: str | None = Field(
+        default=None,
+        description="Optional starting directory for the folder picker.",
+    )
+
+
+def create_app(
+    engine: AuditEngine | None = None,
+    directory_picker: DirectoryPickerService | None = None,
+) -> FastAPI:
     """Create and configure the PyOOP-Auditor FastAPI application.
 
     Args:
         engine: Optional pre-configured ``AuditEngine`` instance.
+        directory_picker: Optional ``DirectoryPickerService`` instance.
 
     Returns:
         Configured ``FastAPI`` application instance.
     """
     audit_engine = engine if engine is not None else AuditEngine()
+    picker = (
+        directory_picker
+        if directory_picker is not None
+        else DirectoryPickerService(default_root=_SELF_PACKAGE_DIR.parent)
+    )
     application = FastAPI(
         title="PyOOP-Auditor",
         description="Static AST-based Object-Oriented Programming audit and architecture visualizer.",
@@ -103,6 +123,39 @@ def create_app(engine: AuditEngine | None = None) -> FastAPI:
             return audit_engine.run_audit(str(_SELF_PACKAGE_DIR))
         except (IngestionError, RuleEvaluationError) as exc:
             raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @application.post("/api/pick-directory")
+    async def pick_directory_endpoint(
+        payload: PickDirectoryRequest | None = None,
+    ) -> dict[str, Any]:
+        """Open the native OS file manager folder picker and return the selected path.
+
+        Args:
+            payload: Optional request body specifying ``initial_dir``.
+
+        Returns:
+            Dictionary with ``path``, ``cancelled``, and ``fallback_required``.
+        """
+        initial = payload.initial_dir if payload is not None else None
+        return await asyncio.to_thread(picker.pick_native_directory, initial)
+
+    @application.get("/api/directories")
+    async def list_directories_endpoint(path: str | None = None) -> dict[str, Any]:
+        """List non-hidden subdirectories for the in-app directory browser fallback.
+
+        Args:
+            path: Optional local directory path to browse.
+
+        Returns:
+            Directory listing payload with ``current_path``, ``parent_path``, and ``directories``.
+
+        Raises:
+            HTTPException: 400 if the requested path does not exist or is not a directory.
+        """
+        try:
+            return picker.list_directories(path)
+        except IngestionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return application
 

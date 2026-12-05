@@ -43,6 +43,18 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="header-browse-folder-btn"
+            type="button"
+            title="Open file manager to select a folder"
+            class="btn-ghost"
+          >
+            <svg class="h-4 w-4 text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+            </svg>
+            <span>Browse…</span>
+          </button>
+
           <button id="run-audit-btn" type="submit" class="btn-primary">
             <svg id="run-spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
@@ -212,9 +224,22 @@
     </div>
     <h2 class="mt-4 text-base font-semibold text-slate-100">Ready to Audit</h2>
     <p class="mx-auto mt-1.5 max-w-lg text-sm text-slate-300">
-      Enter a local Python directory path above (press <span class="kbd">/</span> to focus) or click
-      <span class="font-medium text-indigo-300">Self-Audit This App</span> to inspect PyOOP-Auditor's own architecture.
+      Choose a project folder from your File Manager, browse directories below, or press <span class="kbd">/</span> to type a local path.
     </p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <button id="home-browse-folder-btn" type="button" class="btn-primary">
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+        </svg>
+        <span id="home-browse-label">Select Folder…</span>
+      </button>
+      <button id="home-inapp-browse-btn" type="button" class="btn-ghost">
+        Browse Folders
+      </button>
+      <button id="home-self-audit-btn" type="button" class="btn-ghost">
+        Self-Audit This App
+      </button>
+    </div>
   </section>
 
   <!-- Audit Results Container -->
@@ -506,6 +531,45 @@
     </section>
   </div>
 </main>
+
+<!-- In-App Folder Browser Modal (Fallback & Direct Browser) -->
+<div
+  id="folder-browser-modal"
+  class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="folder-modal-title"
+>
+  <div id="folder-modal-card" class="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+      <div>
+        <h2 id="folder-modal-title" class="text-sm font-semibold text-white">Select Project Folder</h2>
+        <p class="text-xs text-slate-400">Navigate to a Python codebase directory and click Select This Folder</p>
+      </div>
+      <button id="folder-modal-close-btn" type="button" class="btn-ghost btn-sm" aria-label="Close folder browser">&times;</button>
+    </div>
+
+    <div class="space-y-3 p-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="folder-modal-up-btn" type="button" class="btn-ghost btn-sm">Up</button>
+        <button id="folder-modal-home-btn" type="button" class="btn-ghost btn-sm">Home</button>
+        <div class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5">
+          <span id="folder-modal-current-path" class="min-w-0 truncate font-mono text-xs text-slate-200"></span>
+          <span id="folder-modal-py-badge" class="chip-neutral shrink-0">0 .py</span>
+        </div>
+      </div>
+
+      <p id="folder-modal-error" class="hidden rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200" role="alert"></p>
+
+      <div id="folder-modal-list" class="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/80 p-2"></div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 border-t border-slate-800 px-5 py-3.5">
+      <button id="folder-modal-cancel-btn" type="button" class="btn-ghost btn-sm">Cancel</button>
+      <button id="folder-modal-select-btn" type="button" class="btn-primary btn-sm">Select This Folder</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

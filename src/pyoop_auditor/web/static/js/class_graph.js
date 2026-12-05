@@ -123,11 +123,19 @@
     }
 
     finalNodes.forEach((n) => {
+      const displayLabel = formatNodeLabel(n, true);
+      const compactLabel = formatNodeLabel(n, false);
+      const labelLines = displayLabel.split("\n");
+      const maxChars = Math.max(...labelLines.map((line) => line.length), 8);
+      const nodeWidth = Math.max(n.is_external ? 96 : 124, maxChars * 7.2 + 28);
+      const nodeHeight = Math.max(n.is_external ? 36 : 46, labelLines.length * 16 + 20);
       const data = {
         ...n,
         isPackage: false,
-        displayLabel: formatNodeLabel(n, true),
-        compactLabel: formatNodeLabel(n, false),
+        displayLabel,
+        compactLabel,
+        nodeWidth: Math.round(nodeWidth),
+        nodeHeight: Math.round(nodeHeight),
       };
       if (groupByPackage && !n.is_external && n.package) {
         data.parent = `pkg:${n.package}`;
@@ -178,9 +186,9 @@
           "border-color": "#475569",
           "border-width": 1.5,
           shape: "roundrectangle",
-          width: "label",
-          height: "label",
-          padding: "12px",
+          width: "data(nodeWidth)",
+          height: "data(nodeHeight)",
+          padding: "10px",
           label: "data(displayLabel)",
           "text-wrap": "wrap",
           "text-valign": "center",
@@ -776,7 +784,6 @@
       style: buildCytoscapeStyles(),
       minZoom: 0.25,
       maxZoom: 2.5,
-      wheelSensitivity: 0.25,
     });
 
     instance.cy.on("zoom", updateZoomLabels);

@@ -22,6 +22,10 @@
     expandedFindings: new Set(),
     collapsedFiles: new Set(),
     graphMountedForReport: false,
+    modalAutoRun: true,
+    modalCurrentPath: "",
+    modalParentPath: null,
+    modalHomePath: "",
   };
 
   const els = {
@@ -31,10 +35,26 @@
     pathInput: document.getElementById("project-path-input"),
     recentPathsList: document.getElementById("recent-paths-list"),
     pathErrorMsg: document.getElementById("path-error-msg"),
+    headerBrowseBtn: document.getElementById("header-browse-folder-btn"),
     runBtn: document.getElementById("run-audit-btn"),
     runSpinner: document.getElementById("run-spinner"),
     runBtnLabel: document.getElementById("run-btn-label"),
     selfAuditBtn: document.getElementById("self-audit-btn"),
+    homeBrowseBtn: document.getElementById("home-browse-folder-btn"),
+    homeBrowseLabel: document.getElementById("home-browse-label"),
+    homeInAppBrowseBtn: document.getElementById("home-inapp-browse-btn"),
+    homeSelfAuditBtn: document.getElementById("home-self-audit-btn"),
+    folderModal: document.getElementById("folder-browser-modal"),
+    folderModalCard: document.getElementById("folder-modal-card"),
+    folderModalCloseBtn: document.getElementById("folder-modal-close-btn"),
+    folderModalUpBtn: document.getElementById("folder-modal-up-btn"),
+    folderModalHomeBtn: document.getElementById("folder-modal-home-btn"),
+    folderModalCurrentPath: document.getElementById("folder-modal-current-path"),
+    folderModalPyBadge: document.getElementById("folder-modal-py-badge"),
+    folderModalError: document.getElementById("folder-modal-error"),
+    folderModalList: document.getElementById("folder-modal-list"),
+    folderModalCancelBtn: document.getElementById("folder-modal-cancel-btn"),
+    folderModalSelectBtn: document.getElementById("folder-modal-select-btn"),
     exportMenuBtn: document.getElementById("export-menu-btn"),
     exportDropdown: document.getElementById("export-dropdown"),
     exportJsonBtn: document.getElementById("export-json-btn"),
@@ -1160,6 +1180,186 @@
     executeAudit("/api/self-audit");
   });
 
+  if (els.homeSelfAuditBtn) {
+    els.homeSelfAuditBtn.addEventListener("click", () => {
+      executeAudit("/api/self-audit");
+    });
+  }
+
+  function applySelectedFolder(selectedPath, autoRun) {
+    if (!selectedPath) return;
+    els.pathInput.value = selectedPath;
+    els.pathInput.title = selectedPath;
+    setPathError("");
+    announce(`Selected folder ${selectedPath}`);
+    if (autoRun) {
+      executeAudit("/api/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_path: selectedPath }),
+      });
+    } else {
+      els.runBtn.focus();
+    }
+  }
+
+  function closeFolderModal() {
+    if (!els.folderModal) return;
+    els.folderModal.classList.add("hidden");
+  }
+
+  async function loadModalDirectory(dirPath) {
+    if (!els.folderModalList) return;
+    els.folderModalError.classList.add("hidden");
+    els.folderModalError.textContent = "";
+    els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-400">Loading folders...</p>';
+
+    try {
+      const query = dirPath ? `?path=${encodeURIComponent(dirPath)}` : "";
+      const response = await fetch(`/api/directories${query}`);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || `Unable to list directory (HTTP ${response.status})`);
+      }
+
+      state.modalCurrentPath = data.current_path;
+      state.modalParentPath = data.parent_path;
+      state.modalHomePath = data.home_path;
+
+      els.folderModalCurrentPath.textContent = data.current_path;
+      els.folderModalCurrentPath.title = data.current_path;
+      els.folderModalPyBadge.textContent = `${data.python_files_count} .py`;
+      els.folderModalPyBadge.className = data.python_files_count > 0 ? "chip-good shrink-0" : "chip-neutral shrink-0";
+      els.folderModalUpBtn.disabled = !data.parent_path;
+
+      const dirs = data.directories || [];
+      if (dirs.length === 0) {
+        els.folderModalList.innerHTML = '<p class="p-4 text-center text-xs text-slate-400">No subdirectories in this folder.</p>';
+        return;
+      }
+
+      els.folderModalList.innerHTML = dirs
+        .map(
+          (dir) => `
+            <button
+              type="button"
+              data-dir-path="${escapeHtml(dir.path)}"
+              class="modal-dir-item flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              <span class="flex min-w-0 items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-indigo-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+                </svg>
+                <span class="truncate font-mono">${escapeHtml(dir.name)}</span>
+              </span>
+              ${dir.has_python ? '<span class="chip-good shrink-0 text-[10px]">Python</span>' : ""}
+            </button>
+          `
+        )
+        .join("");
+
+      els.folderModalList.querySelectorAll(".modal-dir-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextPath = btn.getAttribute("data-dir-path");
+          if (nextPath) loadModalDirectory(nextPath);
+        });
+      });
+    } catch (err) {
+      els.folderModalError.textContent = err.message || "Unable to browse directory.";
+      els.folderModalError.classList.remove("hidden");
+      els.folderModalList.innerHTML = "";
+    }
+  }
+
+  function openFolderModal({ autoRun = true } = {}) {
+    if (!els.folderModal) return;
+    state.modalAutoRun = autoRun;
+    els.folderModal.classList.remove("hidden");
+    const seedPath = els.pathInput.value.trim() || undefined;
+    loadModalDirectory(seedPath).then(() => {
+      if (els.folderModalError && !els.folderModalError.classList.contains("hidden")) {
+        loadModalDirectory(undefined);
+      }
+    });
+    if (els.folderModalSelectBtn) els.folderModalSelectBtn.focus();
+  }
+
+  async function openNativeOrFallbackPicker({ autoRun = true } = {}) {
+    const browseButtons = [els.headerBrowseBtn, els.homeBrowseBtn].filter(Boolean);
+    browseButtons.forEach((btn) => {
+      btn.disabled = true;
+    });
+    if (els.homeBrowseLabel) els.homeBrowseLabel.textContent = "Opening File Manager…";
+    announce("Opening file manager to select a folder.");
+
+    try {
+      const response = await fetch("/api/pick-directory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initial_dir: els.pathInput.value.trim() || null }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        openFolderModal({ autoRun });
+        return;
+      }
+      if (data.path) {
+        applySelectedFolder(data.path, autoRun);
+      } else if (data.fallback_required) {
+        openFolderModal({ autoRun });
+      }
+    } catch {
+      openFolderModal({ autoRun });
+    } finally {
+      browseButtons.forEach((btn) => {
+        btn.disabled = false;
+      });
+      if (els.homeBrowseLabel) els.homeBrowseLabel.textContent = "Select Folder…";
+    }
+  }
+
+  if (els.homeBrowseBtn) {
+    els.homeBrowseBtn.addEventListener("click", () => {
+      openNativeOrFallbackPicker({ autoRun: true });
+    });
+  }
+  if (els.homeInAppBrowseBtn) {
+    els.homeInAppBrowseBtn.addEventListener("click", () => {
+      openFolderModal({ autoRun: true });
+    });
+  }
+  if (els.headerBrowseBtn) {
+    els.headerBrowseBtn.addEventListener("click", () => {
+      openNativeOrFallbackPicker({ autoRun: false });
+    });
+  }
+  if (els.folderModalCloseBtn) els.folderModalCloseBtn.addEventListener("click", closeFolderModal);
+  if (els.folderModalCancelBtn) els.folderModalCancelBtn.addEventListener("click", closeFolderModal);
+  if (els.folderModalUpBtn) {
+    els.folderModalUpBtn.addEventListener("click", () => {
+      if (state.modalParentPath) loadModalDirectory(state.modalParentPath);
+    });
+  }
+  if (els.folderModalHomeBtn) {
+    els.folderModalHomeBtn.addEventListener("click", () => {
+      loadModalDirectory(state.modalHomePath || undefined);
+    });
+  }
+  if (els.folderModalSelectBtn) {
+    els.folderModalSelectBtn.addEventListener("click", () => {
+      const chosen = state.modalCurrentPath;
+      closeFolderModal();
+      applySelectedFolder(chosen, state.modalAutoRun);
+    });
+  }
+  if (els.folderModal) {
+    els.folderModal.addEventListener("click", (event) => {
+      if (event.target === els.folderModal) {
+        closeFolderModal();
+      }
+    });
+  }
+
   els.copyRootBtn.addEventListener("click", () => {
     if (state.report) {
       copyTextWithFeedback(els.copyRootBtn, state.report.project.root_path);
@@ -1334,6 +1534,7 @@
       els.pathInput.select();
     } else if (event.key === "Escape") {
       closeExportDropdown();
+      closeFolderModal();
     }
   });
 })();

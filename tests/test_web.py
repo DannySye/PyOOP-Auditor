@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from pyoop_auditor.web.app import create_app
+from pyoop_auditor.web.directory_picker import DirectoryPickerService
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -29,6 +30,9 @@ def test_dashboard_html_uses_local_tailwind_bundle_without_cdn() -> None:
     assert "What's Good" in response.text
     assert "What's Bad" in response.text
     assert "Top Refactoring Wins" in response.text
+    assert "home-browse-folder-btn" in response.text
+    assert "header-browse-folder-btn" in response.text
+    assert "folder-browser-modal" in response.text
 
 
 def test_static_compiled_css_is_served_and_non_empty() -> None:
@@ -110,3 +114,68 @@ def test_get_api_self_audit() -> None:
     assert payload["score"]["weaknesses"] == []
     assert "top_wins" in payload["score"]
     assert "potential_score_gain" in payload["score"]
+
+
+def test_get_api_directories_lists_subdirs_and_rejects_invalid_path(tmp_path: Path) -> None:
+    """GET /api/directories must list valid subdirectories and return 400 for missing paths."""
+    client = TestClient(create_app())
+
+    resp = client.get("/api/directories", params={"path": str(FIXTURES_DIR)})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["current_path"] == str(FIXTURES_DIR.resolve())
+    names = {entry["name"]: entry for entry in data["directories"]}
+    assert {"clean_oop", "anti_pattern", "broken_syntax"}.issubset(names.keys())
+    assert names["clean_oop"]["has_python"] is True
+
+    bad_resp = client.get("/api/directories", params={"path": str(tmp_path / "does_not_exist")})
+    assert bad_resp.status_code == 400
+
+
+def test_post_api_pick_directory_uses_directory_picker_service(tmp_path: Path) -> None:
+    """POST /api/pick-directory must return selected, cancelled, and fallback states."""
+
+    class StubPicker(DirectoryPickerService):
+        def __init__(self, response_payload: dict[str, object]) -> None:
+            super().__init__(default_root=tmp_path)
+            self._payload = response_payload
+
+        def pick_native_directory(self, initial_dir: str | None = None) -> dict[str, object]:
+            return dict(self._payload)
+
+    selected_client = TestClient(
+        create_app(
+            directory_picker=StubPicker(
+                {"path": str(tmp_path), "cancelled": False, "fallback_required": False}
+            )
+        )
+    )
+    res_selected = selected_client.post("/api/pick-directory", json={"initial_dir": str(tmp_path)})
+    assert res_selected.status_code == 200
+    assert res_selected.json() == {
+        "path": str(tmp_path),
+        "cancelled": False,
+        "fallback_required": False,
+    }
+
+    cancel_client = TestClient(
+        create_app(
+            directory_picker=StubPicker(
+                {"path": None, "cancelled": True, "fallback_required": False}
+            )
+        )
+    )
+    res_cancel = cancel_client.post("/api/pick-directory", json={})
+    assert res_cancel.status_code == 200
+    assert res_cancel.json()["cancelled"] is True
+
+    fallback_client = TestClient(
+        create_app(
+            directory_picker=StubPicker(
+                {"path": None, "cancelled": False, "fallback_required": True}
+            )
+        )
+    )
+    res_fallback = fallback_client.post("/api/pick-directory")
+    assert res_fallback.status_code == 200
+    assert res_fallback.json()["fallback_required"] is True
