@@ -60,6 +60,37 @@ def test_graph_builder_generates_valid_mermaid_and_json() -> None:
     assert any(edge["source"].endswith("Shape") and edge["target"].endswith("Circle") for edge in edges)
 
 
+def test_graph_builder_enriches_nodes_packages_findings_and_mermaid_detail() -> None:
+    """GraphBuilder must include inspector metadata, external bases, depths, and findings."""
+    engine = AuditEngine()
+
+    clean_report = engine.run_audit(str(FIXTURES_DIR / "clean_oop"))
+    clean_graph = clean_report["graph"]
+    assert "packages" in clean_graph
+    assert any(node["is_external"] and node["label"] == "ABC" for node in clean_graph["nodes"])
+
+    shape_node = next(node for node in clean_graph["nodes"] if node["label"] == "Shape" and not node["is_external"])
+    assert shape_node["kind"] == "abstract"
+    assert shape_node["subclass_count"] == 2
+    assert shape_node["findings_count"] == 0
+    assert shape_node["worst_severity"] is None
+    assert isinstance(shape_node["attributes"], list)
+    assert isinstance(shape_node["methods"], list)
+    assert any(m["name"] == "area" and m["is_abstract"] for m in shape_node["methods"])
+
+    err_node = next(node for node in clean_graph["nodes"] if node["label"] == "ShapeError")
+    assert err_node["kind"] == "exception"
+
+    anti_report = engine.run_audit(str(FIXTURES_DIR / "anti_pattern"))
+    god_node = next(node for node in anti_report["graph"]["nodes"] if node["label"] == "GodAntiPatternWorker")
+    assert god_node["depth"] >= 5
+    assert god_node["findings_count"] > 0
+    assert god_node["worst_severity"] == "error"
+
+    assert "mermaid_public" in clean_graph
+    assert clean_graph["mermaid_public"].startswith("classDiagram")
+
+
 def test_encapsulation_auditor_does_not_flag_property_setter_assignments(tmp_path: Path) -> None:
     """Calling self.prop = value in __init__ when @prop.setter exists must not be flagged."""
     sample = tmp_path / "validated_model.py"

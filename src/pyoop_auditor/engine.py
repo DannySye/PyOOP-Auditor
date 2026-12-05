@@ -211,7 +211,7 @@ class AuditEngine:
         root_path = Path(source_path).expanduser().resolve()
         project = parse_project(root_path, files)
         score = self.evaluate(project)
-        graph = self._graph_builder.build(project)
+        graph = self._graph_builder.build(project, findings=score.all_findings)
 
         score_dict = score.to_dict()
         parse_error_dicts = [err.to_dict() for err in project.parse_errors]
