@@ -217,7 +217,7 @@ Run the automated test suite covering domain model validation (including `Codeba
 
 ### Self-Audit Benchmark
 
-PyOOP-Auditor is designed to pass its own architectural governance audit. Running `.venv/bin/pyoop-auditor audit src/pyoop_auditor` verifies all 24 source modules and 27 classes:
+PyOOP-Auditor is designed to pass its own architectural governance audit. Running `.venv/bin/pyoop-auditor audit src/pyoop_auditor` verifies all 26 source modules and 31 classes:
 
 - **Overall Score:** `100.00 / 100.00` (**Grade A**)
 - **Encapsulation (25%):** `100.00 / 100` (0 findings)
