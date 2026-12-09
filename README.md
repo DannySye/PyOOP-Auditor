@@ -250,7 +250,7 @@ During the software engineering and documentation lifecycle of this project, an 
 - **Testing & Synthetic Fixtures:** Creating the `tests/fixtures/` (`clean_oop`, `anti_pattern`, `broken_syntax`) sample codebases and `pytest` unit/integration test suites.
 - **Documentation Organization:** Structuring and updating `README.md` to align with the CSC8101 project proposal.
 
-**Claude** (Anthropic) was also used to check the final report against the code and to correct it, including drafting its revised AI disclosure and added significance paragraph, and to update this README.
+**Claude** (Anthropic) was used to check and correct the final report.
 
 ### Author Ownership & Verification
 
